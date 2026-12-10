@@ -1,9 +1,9 @@
-import { createHash } from "node:crypto";
 import { and, count, eq, inArray, notInArray } from "drizzle-orm";
 import { db } from "@/db/client";
 import { chunks, documents } from "@/db/schema";
+import { chunkHash } from "../core/chunk-hash";
 import { chunkText } from "../core/chunk-text";
-import { embedTexts } from "./embedding-provider";
+import { embeddingModelId, embedTexts } from "./embedding-provider";
 import { purgeExpired } from "./purge-expired";
 import { consumeRateLimit } from "./rate-limit";
 import { LIMITS } from "./usage-limits";
@@ -19,8 +19,6 @@ export class DocumentTooLongError extends Error {
     );
   }
 }
-
-const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
 
 // Matches embedTexts' own batch size, so each call here is exactly one API request.
 const EMBED_BATCH_SIZE = 32;
@@ -39,7 +37,7 @@ export async function ingestDocument(
   const pieces = chunkText(text).map((content, chunkIndex) => ({
     content,
     chunkIndex,
-    hash: sha256(content),
+    hash: chunkHash(content, embeddingModelId()),
   }));
   if (pieces.length > MAX_CHUNKS_PER_DOCUMENT) throw new DocumentTooLongError(pieces.length);
   // Same paragraph twice in one file: keep the first occurrence.

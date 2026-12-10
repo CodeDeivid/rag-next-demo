@@ -31,7 +31,7 @@ src/features/chat (UI)  →  HTTP: /api/documents, /api/chat
 
 | Function                                | Responsibility                                                                                                                            |
 | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `embedTexts(texts)`                     | OpenRouter embeddings model (`OPENROUTER_EMBEDDING_MODEL`, default `nvidia/nemotron-3-embed-1b:free`, 2048 dimensions), batches of 32     |
+| `embedTexts(texts)`                     | OpenRouter embeddings model (`OPENROUTER_EMBEDDING_MODEL`, default `nvidia/nemotron-3.5-embed-1b:free`, 2048 dimensions), batches of 32   |
 | `getChatModel()`                        | OpenRouter through `@ai-sdk/openai-compatible`; model id from `OPENROUTER_MODEL`                                                          |
 | `toChatErrorMessage(error)`             | 429 → `RATE_LIMIT_ERROR`, config error → its hint, anything else → generic text                                                           |
 | `extractText(file)`                     | `.md`/`.markdown`/`.txt` as text, `.pdf` via unpdf                                                                                        |
