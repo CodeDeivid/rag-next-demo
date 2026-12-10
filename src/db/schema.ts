@@ -11,7 +11,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-// Must match the embedding model output (nvidia/nemotron-3-embed-1b → 2048).
+// Must match the embedding model output (nvidia/nemotron-3.5-embed-1b → 2048).
 // halfvec, because pgvector's HNSW index caps plain vectors at 2000 dimensions.
 export const EMBEDDING_DIMENSIONS = 2048;
 
