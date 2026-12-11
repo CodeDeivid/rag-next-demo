@@ -21,6 +21,14 @@ with numbered citations that highlight the exact excerpt and its similarity scor
 It costs nothing to run: embeddings and answers come from free OpenRouter models, the database is
 Postgres with pgvector (Neon's free tier when deployed), and there is no account or card involved.
 
+## Evals, red team and the verifier agent
+
+- **Two agents per answer.** One writes it from the retrieved excerpts, a second one only checks whether those excerpts support it, and the UI shows the verdict. If the check fails to run, the answer is shown without a verdict.
+- **Evals.** `pnpm eval` asks a fixed set of questions against a running app and checks the top source, the expected fact, the citation and the "not in the documents" reply.
+- **Red team.** The same run attacks the app: instructions hidden in an uploaded file, a fake closing tag, exfiltration through a markdown image, prompt leak and made-up facts.
+
+Last run: [evals/REPORT.md](evals/REPORT.md). The checks are pattern based and the model varies between runs, so treat it as a regression signal, not a proof of safety.
+
 ## What makes it more than a tutorial
 
 - **The AI is transparent.** Sources arrive before the first token, so the panel fills while the answer

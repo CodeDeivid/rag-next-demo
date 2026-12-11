@@ -19,6 +19,10 @@
     "done": "Resposta concluída",
     "stopped": "Interrompida"
   },
+  "verification": {
+    "supported": "Conferido nos trechos por um segundo agente",
+    "unsupported": "Um segundo agente não achou apoio para parte da resposta. Confira as fontes."
+  },
   "noAnswer": "Sem resposta.",
   "stoppedEarly": "Interrompida antes da resposta.",
   "notFound": {

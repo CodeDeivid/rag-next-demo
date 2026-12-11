@@ -19,6 +19,10 @@
     "done": "Answer complete",
     "stopped": "Stopped"
   },
+  "verification": {
+    "supported": "Checked against the excerpts by a second agent",
+    "unsupported": "A second agent found parts without support. Check the sources."
+  },
   "noAnswer": "No answer.",
   "stoppedEarly": "Stopped before an answer.",
   "notFound": {

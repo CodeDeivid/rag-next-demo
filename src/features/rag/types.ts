@@ -24,8 +24,11 @@ export type UploadResult = {
   chunksSkipped: number;
 };
 
-/** Custom data part streamed before the answer text: `data-sources`. */
-export type RagUIMessage = UIMessage<never, { sources: { chunks: RetrievedChunk[] } }>;
+/** Custom data parts: `data-sources` before the answer text, `data-verification` after it. */
+export type RagUIMessage = UIMessage<
+  never,
+  { sources: { chunks: RetrievedChunk[] }; verification: { supported: boolean } }
+>;
 
 /** Error text the chat route sends when the free tier says 429. The UI matches on it. */
 export const RATE_LIMIT_ERROR = "rate_limited";

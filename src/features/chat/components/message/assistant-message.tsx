@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check, Copy, RotateCcw } from "lucide-react";
+import { Check, Copy, RotateCcw, ShieldAlert, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import dynamic from "next/dynamic";
@@ -49,6 +49,7 @@ export function AssistantMessage({
   const t = useTranslations("chat");
   const text = messageText(message);
   const chunks = getSources(message);
+  const verdict = message.parts.find((p) => p.type === "data-verification")?.data;
   const notFound = !streaming && isNotFoundAnswer(text);
   const [copied, setCopied] = useState(false);
 
@@ -83,6 +84,17 @@ export function AssistantMessage({
       ) : streaming ? null : (
         <p className="text-sm text-muted-foreground">
           {failed ? t("noAnswer") : t("stoppedEarly")}
+        </p>
+      )}
+
+      {verdict && (
+        <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+          {verdict.supported ? (
+            <ShieldCheck className="size-3.5" aria-hidden />
+          ) : (
+            <ShieldAlert className="size-3.5 text-destructive" aria-hidden />
+          )}
+          {t(verdict.supported ? "verification.supported" : "verification.unsupported")}
         </p>
       )}
 
