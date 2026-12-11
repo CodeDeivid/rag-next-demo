@@ -2,6 +2,7 @@ import {
   convertToModelMessages,
   createUIMessageStream,
   createUIMessageStreamResponse,
+  type InferUIMessageChunk,
   streamText,
   toUIMessageStream,
 } from "ai";
@@ -12,8 +13,9 @@ import { getClientIp } from "@/features/rag/server/client-ip";
 import { consumeRateLimit, RateLimitedError } from "@/features/rag/server/rate-limit";
 import { LIMITS } from "@/features/rag/server/usage-limits";
 import { searchChunks } from "@/features/rag/server/search-chunks";
+import { verifyAnswer } from "@/features/rag/server/verify-answer";
 import { getSessionId } from "@/features/session/server/get-session-id";
-import { RATE_LIMIT_ERROR, type RagUIMessage } from "@/features/rag/types";
+import { NOT_FOUND_ANSWER, RATE_LIMIT_ERROR, type RagUIMessage } from "@/features/rag/types";
 
 // Free-tier Vercel cuts functions at 10s by default; a streamed answer can take longer.
 export const maxDuration = 60;
@@ -121,14 +123,25 @@ export async function POST(req: Request) {
         abortSignal: req.signal,
         maxRetries: 1, // free tier 429s rarely clear in seconds; fail fast instead of making the user wait
       });
-      writer.merge(
-        toUIMessageStream({
-          stream: result.stream,
-          sendStart: false,
-          onError: toChatErrorMessage,
-          onEnd: ({ outcome }) => writer.setOutcome(outcome),
-        }),
-      );
+      // Forwarded by hand (not merged) so the verdict lands after the text and before `finish`.
+      let answer = "";
+      let failed = false;
+      for await (const part of toUIMessageStream({
+        stream: result.stream,
+        sendStart: false,
+        sendFinish: false,
+        onError: toChatErrorMessage,
+        onEnd: ({ outcome }) => writer.setOutcome(outcome),
+      })) {
+        if (part.type === "text-delta") answer += part.delta;
+        if (part.type === "error" || part.type === "abort") failed = true;
+        writer.write(part as InferUIMessageChunk<RagUIMessage>); // the model never emits data parts
+      }
+      if (!failed && chunks.length && answer && !answer.includes(NOT_FOUND_ANSWER)) {
+        const supported = await verifyAnswer(chunks, answer, req.signal);
+        if (supported !== null) writer.write({ type: "data-verification", data: { supported } });
+      }
+      writer.write({ type: "finish" });
     },
     onError: toChatErrorMessage,
   });

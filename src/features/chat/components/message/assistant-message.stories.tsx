@@ -71,6 +71,17 @@ export const Streaming: Story = {
   args: { streaming: true, message: msg("O reembolso pode ser pedido em até 30 dias", false) },
 };
 export const FinishedWithCitations: Story = { args: { selected: true } };
+export const Unsupported: Story = {
+  args: {
+    message: {
+      ...msg("O reembolso sai em 2 dias [1]."),
+      parts: [
+        ...msg("O reembolso sai em 2 dias [1].").parts,
+        { type: "data-verification", data: { supported: false } },
+      ],
+    },
+  },
+};
 export const NotFound: Story = { args: { message: msg(NOT_FOUND_ANSWER, false) } };
 export const FailedWithoutAnswer: Story = { args: { failed: true, message: msg("", false) } };
 export const LongAnswerWithCodeBlock: Story = {

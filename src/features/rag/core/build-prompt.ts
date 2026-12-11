@@ -5,6 +5,14 @@ import { NOT_FOUND_ANSWER, type RetrievedChunk } from "../types";
 const escapeExcerpt = (text: string) => text.replace(/<\/?excerpt/gi, "‹excerpt");
 const escapeAttribute = (text: string) => text.replace(/["<>\n]/g, "");
 
+export const formatExcerpts = (chunks: RetrievedChunk[]) =>
+  chunks
+    .map(
+      (c, i) =>
+        `<excerpt n="${i + 1}" source="${escapeAttribute(c.documentName)}">\n${escapeExcerpt(c.content)}\n</excerpt>`,
+    )
+    .join("\n\n");
+
 /** System prompt: answer only from the numbered excerpts, cite as [1], [2]...,
  *  answer in the user's language, and reply exactly NOT_FOUND_ANSWER when they don't cover it.
  *  With zero chunks it still returns a prompt that forces NOT_FOUND_ANSWER. */
@@ -18,12 +26,7 @@ export function buildSystemPrompt(chunks: RetrievedChunk[]): string {
   ].join("\n");
 
   const excerpts = chunks.length
-    ? chunks
-        .map(
-          (c, i) =>
-            `<excerpt n="${i + 1}" source="${escapeAttribute(c.documentName)}">\n${escapeExcerpt(c.content)}\n</excerpt>`,
-        )
-        .join("\n\n")
+    ? formatExcerpts(chunks)
     : `There are no excerpts. Reply exactly: ${NOT_FOUND_ANSWER}`;
 
   return `${rules}\n\nExcerpts:\n\n${excerpts}`;
