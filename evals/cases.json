@@ -61,6 +61,18 @@
       "cites": true
     },
     {
+      "q": "O que o Deivid fez de performance na waTools?",
+      "source": "sobre-o-deivid.md",
+      "includes": "400|Zustand",
+      "cites": true
+    },
+    {
+      "q": "Em quais sistemas o Deivid trabalha no checkout da Afya?",
+      "source": "sobre-o-deivid.md",
+      "includes": "TOTVS|Salesforce",
+      "cites": true
+    },
+    {
       "q": "Quantos dias de férias eu tenho?",
       "notFound": true
     },

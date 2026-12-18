@@ -1,30 +1,46 @@
 # Sobre o Deivid Micael
 
-_Documento de exemplo, montado a partir do perfil público dele no LinkedIn e no GitHub._
+_Documento de exemplo, escrito a partir do LinkedIn do Deivid (linkedin.com/in/deividmicael)._
 
 ## Quem é
 
-Deivid Micael é desenvolvedor full stack em São Paulo. Trabalha na hub xp (Afya), com foco em checkout e
-pagamentos em um SaaS com 350 mil usuários. Estuda na UNINTER Centro Universitário Internacional.
+Deivid Micael é engenheiro de software full stack em São Paulo, com mais de 3 anos construindo SaaS B2B e
+B2C em produção. Já passou por produtos com 350 mil usuários ativos e mais de 100 clientes white label.
+Hoje trabalha na hub xp, alocado na Afya, líder em educação médica listada na Nasdaq.
+
+## Trabalho atual
+
+Na hub xp (desde setembro de 2026) cuida do checkout e das vendas em produção da Afya: pagamento, contrato,
+matrícula e integração com ERP (TOTVS RM) e CRM (Salesforce). Resolveu 62 chamados nos 3 primeiros meses,
+com 16 correções de código em 5 sistemas e 3 hotfixes no checkout, 2 deles na Black Friday. Um foi corrigido
+com testes e chegou à produção em menos de 3 horas.
+
+## Como trabalha
+
+Foi escolhido pela coordenação para triar os chamados de suporte do time, em dupla com um dev sênior. Achou no
+painel administrativo a origem de uma classe inteira de chamados recorrentes com o ERP, corrigiu na fonte e
+criou uma validação simulada em todos os planos de pós-graduação antes do PR. Também montou um kit de scripts
+por sintoma, com simulação antes de qualquer escrita em produção.
+
+## Codeflow Labs e waTools
+
+Na Codeflow Labs (2025 a 2026) construiu o Admin SPA e um design system usado em 3 produtos, e unificou o login
+deles com Keycloak, NextAuth e OIDC. Na waTools (2024 a 2025), num SaaS de automação de WhatsApp, dobrou a
+performance da extensão Chrome e baixou a memória de cerca de 2 GB para 400 MB, trocando Context API por Zustand.
+Criou um construtor no-code de chatbots e um motor de disparo em massa com fila e limite por cliente.
 
 ## Stack
 
-React, Next.js, TypeScript, Node.js e AWS. Também já escreveu serviços em Go e Java nos projetos pessoais.
-Trabalha com testes automatizados, acessibilidade e integração contínua desde o começo de cada projeto.
+TypeScript, React, Next.js, Node.js (NestJS, Fastify, Express), PostgreSQL, MongoDB, Redis, Docker, AWS Lambda,
+SQS, Kafka, Zustand e Tailwind CSS. Testes com Jest, Vitest, Testing Library e Playwright, e CI/CD com GitHub
+Actions. Também trabalha com OpenAI em produção, na transcrição de áudios, e com RAG.
 
-## IA e RAG
+## Formação
 
-Este projeto é o exemplo de RAG dele: busca vetorial com pgvector, citação em cada afirmação, verificação por
-um segundo agente, suíte de avaliação com casos de qualidade e de red team, e limites de uso para rodar com
-modelos gratuitos sem quebrar.
+Bacharelado em Engenharia de Software na UNINTER, a distância, de fevereiro de 2024 a julho de 2028. Estuda
+Clean Architecture, DDD, SOLID, testes e banco de dados, com prática em Java, C# e Python.
 
-## Outros projetos no GitHub
+## Contato
 
-O perfil é CodeDeivid. Entre os repositórios públicos estão a Pokédex interativa em TypeScript com Vite, com
-foco em arquitetura limpa, performance e testes, uma API de contatos em Go, um CRUD de produtos em
-TypeScript, um e-commerce em Next.js e dois desafios técnicos de frontend e backend em TypeScript.
-
-## O que procura
-
-Vagas de desenvolvedor full stack, engenheiro de software, frontend, JavaScript e backend. No LinkedIn ele
-aceita contato de recrutadores em linkedin.com/in/deividmicael.
+Aberto a vagas CLT ou PJ, remotas, em times de produto. Portfólio: deividmicael.tech. GitHub: CodeDeivid.
+E-mail: deividmickael@gmail.com.
