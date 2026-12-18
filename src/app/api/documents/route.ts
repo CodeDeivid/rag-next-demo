@@ -5,8 +5,9 @@ import { DocumentTooLongError, ingestDocument } from "@/features/rag/server/inge
 import { ensureExamples } from "@/features/rag/server/ensure-examples";
 import { listDocuments } from "@/features/rag/server/list-documents";
 import { getClientIp } from "@/features/rag/server/client-ip";
-import { purgeExpired } from "@/features/rag/server/purge-expired";
-import { consumeRateLimit, RateLimitedError } from "@/features/rag/server/rate-limit";
+import { readBodyWithin } from "@/features/rag/server/read-body-within";
+import { purgeExpiredThrottled } from "@/features/rag/server/purge-expired";
+import { consumeRateLimits, RateLimitedError } from "@/features/rag/server/rate-limit";
 import { LIMITS } from "@/features/rag/server/usage-limits";
 import { getSessionId, MissingSessionError } from "@/features/session/server/get-session-id";
 import type { DocumentErrorCode, UploadEvent } from "@/features/documents/types";
@@ -14,14 +15,15 @@ import type { DocumentErrorCode, UploadEvent } from "@/features/documents/types"
 // Embedding a large upload takes several API calls; the default 10s would cut it off.
 export const maxDuration = 60;
 
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const MAX_FILE_BYTES = 4 * 1024 * 1024;
+const MULTIPART_OVERHEAD_BYTES = 64 * 1024; // room for the multipart envelope around the file
 const MAX_NAME_LENGTH = 120;
 
 const uploadSchema = z.object({
   file: z
     .file({ error: "Send the file in the `file` field" })
     .min(1, "The file is empty")
-    .max(MAX_FILE_BYTES, "The file is larger than 5 MB")
+    .max(MAX_FILE_BYTES, "The file is larger than 4 MB")
     .refine(
       (f) => /\.(md|markdown|txt|pdf)$/i.test(f.name) && f.name.length <= MAX_NAME_LENGTH,
       "Only .md, .markdown, .txt and .pdf are accepted",
@@ -44,30 +46,35 @@ export async function GET() {
   if (!sessionId) return fail(401, "no_session", "No session");
   await ensureExamples().catch((error) => console.error("[examples]", error));
   // Expiry must not depend on someone else uploading: clean up whenever the list is read.
-  await purgeExpired().catch((error) => console.error("[purge]", error));
+  await purgeExpiredThrottled().catch((error) => console.error("[purge]", error));
   return Response.json({ documents: await listDocuments(sessionId) });
 }
 
 export async function POST(req: Request) {
-  // Refuse before buffering the body; +64 KB leaves room for the multipart envelope.
-  if (Number(req.headers.get("content-length") ?? 0) > MAX_FILE_BYTES + 64 * 1024) {
-    return fail(413, "file_too_large", "The file is larger than 5 MB");
+  // Refuse before buffering the body when the client says it is too big.
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_FILE_BYTES + MULTIPART_OVERHEAD_BYTES) {
+    return fail(413, "file_too_large", "The file is larger than 4 MB");
   }
   let sessionId: string;
   try {
     sessionId = await getSessionId();
-    for (const [key, { limit, windowSeconds }] of [
+    await consumeRateLimits([
       [`upload:${sessionId}`, LIMITS.uploadPerSession],
       [`upload-ip:${getClientIp(req)}`, LIMITS.uploadPerIp],
-    ] as const) {
-      await consumeRateLimit(key, limit, windowSeconds);
-    }
+    ]);
   } catch (error) {
     if (error instanceof MissingSessionError) return fail(401, "no_session", "No session");
     if (error instanceof RateLimitedError) return fail(429, "rate_limited", error.message);
     throw error;
   }
-  const form = await req.formData().catch(() => null);
+  // Content-Length is optional, so the limit is enforced again while reading.
+  const raw = await readBodyWithin(req, MAX_FILE_BYTES + MULTIPART_OVERHEAD_BYTES);
+  if (!raw) return fail(413, "file_too_large", "The file is larger than 4 MB");
+  const form = await new Response(raw, {
+    headers: { "content-type": req.headers.get("content-type") ?? "" },
+  })
+    .formData()
+    .catch(() => null);
   const parsed = uploadSchema.safeParse({ file: form?.get("file") });
   if (!parsed.success) {
     const issue = parsed.error.issues[0];

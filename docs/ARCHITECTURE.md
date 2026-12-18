@@ -47,7 +47,7 @@ pinned in `src/db/schema.ts`.
 | Route                 | Input (Zod)                                                                            | Output                                                             |
 | --------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | `GET /api/documents`  | —                                                                                      | `{ documents }`                                                    |
-| `POST /api/documents` | multipart `file`: .md/.markdown/.txt/.pdf, ≤ 5 MB, ≤ 300 chunks                        | `UploadResult`; 400 bad input, 413 too large, 422 PDF without text |
+| `POST /api/documents` | multipart `file`: .md/.markdown/.txt/.pdf, ≤ 4 MB, ≤ 300 chunks                        | `UploadResult`; 400 bad input, 413 too large, 422 PDF without text |
 | `POST /api/chat`      | `{ messages }`: 1–50 messages, user/assistant only, last from user, text ≤ 4,000 chars | UI message stream                                                  |
 
 The chat stream writes `data-sources` before the first token, so the sources panel fills while the

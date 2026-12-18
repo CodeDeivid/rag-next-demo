@@ -10,8 +10,9 @@ import { z } from "zod";
 import { buildSystemPrompt } from "@/features/rag/core/build-prompt";
 import { getChatModel, toChatErrorMessage } from "@/features/rag/server/generation-provider";
 import { getClientIp } from "@/features/rag/server/client-ip";
-import { consumeRateLimit, RateLimitedError } from "@/features/rag/server/rate-limit";
-import { LIMITS } from "@/features/rag/server/usage-limits";
+import { consumeRateLimits, RateLimitedError } from "@/features/rag/server/rate-limit";
+import { CHAT_PROVIDER_CALLS, LIMITS } from "@/features/rag/server/usage-limits";
+import { readBodyWithin } from "@/features/rag/server/read-body-within";
 import { searchChunks } from "@/features/rag/server/search-chunks";
 import { verifyAnswer } from "@/features/rag/server/verify-answer";
 import { getSessionId } from "@/features/session/server/get-session-id";
@@ -46,6 +47,14 @@ const bodySchema = z.object({
     .refine((m) => m.at(-1)?.role === "user", "the last message must be from the user"),
 });
 
+function parseJson(bytes: Uint8Array): unknown {
+  try {
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return null;
+  }
+}
+
 export async function POST(req: Request) {
   const sessionId = await getSessionId().catch(() => null);
   if (!sessionId)
@@ -53,13 +62,12 @@ export async function POST(req: Request) {
   // Per session and per IP (dropping the cookie must not reset the budget), plus a daily budget for everyone.
   const ip = getClientIp(req);
   try {
-    for (const [key, { limit, windowSeconds }] of [
+    await consumeRateLimits([
       [`chat:${sessionId}`, LIMITS.chatPerSession],
       [`chat-ip:${ip}`, LIMITS.chatPerIp],
-      ["global:chat", LIMITS.chatGlobalDaily],
-    ] as const) {
-      await consumeRateLimit(key, limit, windowSeconds);
-    }
+      [`chat-ip-day:${ip}`, LIMITS.chatPerIpDaily],
+      ["global:chat", LIMITS.chatGlobalDaily, CHAT_PROVIDER_CALLS],
+    ]);
   } catch (error) {
     // Same text the stream uses for a provider 429, so the UI shows one friendly message.
     if (error instanceof RateLimitedError) return new Response(RATE_LIMIT_ERROR, { status: 429 });
@@ -69,7 +77,11 @@ export async function POST(req: Request) {
     return Response.json({ error: "Request too large", code: "invalid_input" }, { status: 413 });
   }
 
-  const parsed = bodySchema.safeParse(await req.json().catch(() => null));
+  // Content-Length is optional, so the limit is enforced again while reading.
+  const raw = await readBodyWithin(req, MAX_BODY_BYTES);
+  if (!raw)
+    return Response.json({ error: "Request too large", code: "invalid_input" }, { status: 413 });
+  const parsed = bodySchema.safeParse(parseJson(raw));
   if (!parsed.success) {
     return Response.json(
       { error: parsed.error.issues[0].message, code: "invalid_input" },

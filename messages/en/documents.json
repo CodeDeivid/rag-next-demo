@@ -1,6 +1,6 @@
 {
   "title": "Documents",
-  "hint": "Markdown, text or PDF, up to 5 MB each.",
+  "hint": "Markdown, text or PDF, up to 4 MB each.",
   "refresh": "Refresh documents",
   "upload": "Upload files",
   "dropHint": "or drop them here",
@@ -42,7 +42,7 @@
     "rate_limited": "Too many uploads. Try again in a few minutes.",
     "file_missing": "No file was sent.",
     "file_empty": "The file is empty.",
-    "file_too_large": "The file is larger than 5 MB.",
+    "file_too_large": "The file is larger than 4 MB.",
     "unsupported_type": "Only .md, .markdown, .txt and .pdf files are accepted.",
     "no_text": "The file has no text.",
     "pdf_no_text": "No extractable text in this PDF (scanned image?).",

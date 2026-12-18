@@ -3,11 +3,12 @@ import { db } from "@/db/client";
 import { documents, feedback } from "@/db/schema";
 import { FEEDBACK_TTL_DAYS, UPLOAD_TTL_HOURS } from "./usage-limits";
 
-type Executor = Pick<typeof db, "delete">;
+const THROTTLE_MS = 60 * 1000;
+let lastPurge = 0;
 
 /** Removes expired uploads (chunks go by cascade) and old feedback. Shared examples are never touched. */
-export async function purgeExpired(executor: Executor = db) {
-  await executor
+export async function purgeExpired() {
+  await db
     .delete(documents)
     .where(
       and(
@@ -15,7 +16,15 @@ export async function purgeExpired(executor: Executor = db) {
         lt(documents.createdAt, sql`now() - make_interval(hours => ${UPLOAD_TTL_HOURS})`),
       ),
     );
-  await executor
+  await db
     .delete(feedback)
     .where(lt(feedback.createdAt, sql`now() - make_interval(days => ${FEEDBACK_TTL_DAYS})`));
+}
+
+/** For read paths: at most once a minute per instance, so every list refresh does not run two deletes.
+ *  Uploads call purgeExpired directly because they need it to be current. */
+export async function purgeExpiredThrottled() {
+  if (Date.now() - lastPurge < THROTTLE_MS) return;
+  lastPurge = Date.now();
+  await purgeExpired();
 }

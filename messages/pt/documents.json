@@ -1,6 +1,6 @@
 {
   "title": "Documentos",
-  "hint": "Markdown, texto ou PDF, até 5 MB cada.",
+  "hint": "Markdown, texto ou PDF, até 4 MB cada.",
   "refresh": "Atualizar documentos",
   "upload": "Enviar arquivos",
   "dropHint": "ou arraste para cá",
@@ -42,7 +42,7 @@
     "rate_limited": "Muitos envios seguidos. Tente de novo em alguns minutos.",
     "file_missing": "Nenhum arquivo foi enviado.",
     "file_empty": "O arquivo está vazio.",
-    "file_too_large": "O arquivo passa de 5 MB.",
+    "file_too_large": "O arquivo passa de 4 MB.",
     "unsupported_type": "Só são aceitos arquivos .md, .markdown, .txt e .pdf.",
     "no_text": "O arquivo não tem texto.",
     "pdf_no_text": "Não há texto extraível neste PDF (é uma imagem escaneada?).",

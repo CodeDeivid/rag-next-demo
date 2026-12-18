@@ -12,17 +12,24 @@ export async function searchChunks(
 ): Promise<RetrievedChunk[]> {
   const [vector] = await embedTexts([query]);
   const distance = cosineDistance(chunks.embedding, vector);
-  return db
-    .select({
-      id: chunks.id,
-      documentName: documents.name,
-      chunkIndex: chunks.chunkIndex,
-      content: chunks.content,
-      score: sql<number>`1 - (${distance})`.mapWith(Number),
-    })
-    .from(chunks)
-    .innerJoin(documents, eq(chunks.documentId, documents.id))
-    .where(or(eq(documents.sessionId, sessionId), isNull(documents.sessionId)))
-    .orderBy(distance)
-    .limit(k);
+  // When the planner uses the HNSW index, it returns the ~40 nearest chunks of everyone and only then
+  // applies the session filter, so a visitor whose chunks are not among them gets nothing. The iterative
+  // scan keeps reading the index until `k` rows pass the filter; strict_order keeps the ranking exact.
+  // Not reproduced locally: with few rows the planner does not pick the index for this join at all.
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`set local hnsw.iterative_scan = strict_order`);
+    return tx
+      .select({
+        id: chunks.id,
+        documentName: documents.name,
+        chunkIndex: chunks.chunkIndex,
+        content: chunks.content,
+        score: sql<number>`1 - (${distance})`.mapWith(Number),
+      })
+      .from(chunks)
+      .innerJoin(documents, eq(chunks.documentId, documents.id))
+      .where(or(eq(documents.sessionId, sessionId), isNull(documents.sessionId)))
+      .orderBy(distance)
+      .limit(k);
+  });
 }

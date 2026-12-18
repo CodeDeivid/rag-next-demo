@@ -204,7 +204,7 @@ Module boundaries are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - Free models are rate limited; the interface shows a clear message when that happens.
 - Scanned PDFs (images) have no text layer and are rejected.
 - Retrieval is pure vector similarity: no keyword search or re-ranking yet.
-- Uploads are capped at 5 MB and 300 chunks, questions at 4,000 characters, because embedding calls hit a
+- Uploads are capped at 4 MB and 300 chunks, questions at 4,000 characters, because embedding calls hit a
   free API.
 - Clearing cookies or switching browsers starts a new session; uploads expire after 24 hours.
 
