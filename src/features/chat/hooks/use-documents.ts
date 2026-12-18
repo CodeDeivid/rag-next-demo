@@ -4,7 +4,7 @@ import type { DocumentErrorCode, UploadItem } from "@/features/documents/types";
 import type { DocumentSummary } from "@/features/rag/types";
 
 export const ACCEPTED_EXTENSIONS = [".md", ".markdown", ".txt", ".pdf"];
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const MAX_FILE_BYTES = 4 * 1024 * 1024;
 
 async function readCode(res: Response): Promise<DocumentErrorCode | "unknown"> {
   const body = (await res.json().catch(() => null)) as { code?: DocumentErrorCode } | null;

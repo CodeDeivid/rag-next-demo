@@ -14,14 +14,14 @@ import type { DocumentErrorCode, UploadEvent } from "@/features/documents/types"
 // Embedding a large upload takes several API calls; the default 10s would cut it off.
 export const maxDuration = 60;
 
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const MAX_FILE_BYTES = 4 * 1024 * 1024;
 const MAX_NAME_LENGTH = 120;
 
 const uploadSchema = z.object({
   file: z
     .file({ error: "Send the file in the `file` field" })
     .min(1, "The file is empty")
-    .max(MAX_FILE_BYTES, "The file is larger than 5 MB")
+    .max(MAX_FILE_BYTES, "The file is larger than 4 MB")
     .refine(
       (f) => /\.(md|markdown|txt|pdf)$/i.test(f.name) && f.name.length <= MAX_NAME_LENGTH,
       "Only .md, .markdown, .txt and .pdf are accepted",
@@ -51,7 +51,7 @@ export async function GET() {
 export async function POST(req: Request) {
   // Refuse before buffering the body; +64 KB leaves room for the multipart envelope.
   if (Number(req.headers.get("content-length") ?? 0) > MAX_FILE_BYTES + 64 * 1024) {
-    return fail(413, "file_too_large", "The file is larger than 5 MB");
+    return fail(413, "file_too_large", "The file is larger than 4 MB");
   }
   let sessionId: string;
   try {
