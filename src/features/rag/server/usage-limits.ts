@@ -7,6 +7,7 @@ export const LIMITS = {
   chatPerIp: { limit: 40, windowSeconds: MINUTE },
   // One address must not be able to spend the shared daily budget alone.
   chatPerIpDaily: { limit: 30, windowSeconds: DAY },
+  conversationSavePerSession: { limit: 60, windowSeconds: MINUTE },
   uploadPerSession: { limit: 10, windowSeconds: 10 * MINUTE },
   uploadPerIp: { limit: 20, windowSeconds: 10 * MINUTE },
   feedbackPerSession: { limit: 30, windowSeconds: MINUTE },
@@ -23,3 +24,6 @@ export const CHAT_PROVIDER_CALLS = 3;
 
 export const UPLOAD_TTL_HOURS = 24;
 export const FEEDBACK_TTL_DAYS = 7;
+export const CONVERSATION_TTL_DAYS = 7;
+/** Per session: the oldest conversation goes when a new one would pass this. */
+export const MAX_CONVERSATIONS = 30;
