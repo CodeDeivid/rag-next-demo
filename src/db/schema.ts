@@ -2,6 +2,7 @@ import {
   halfvec,
   index,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
   smallint,
@@ -62,6 +63,22 @@ export const rateLimits = pgTable(
     primaryKey({ columns: [t.key, t.windowStart] }),
     // Cleanup deletes by age alone; the primary key starts with `key` and cannot serve it.
     index("rate_limits_window_start_idx").on(t.windowStart),
+  ],
+);
+
+// Chat history per anonymous session. Messages are stored as the UI sends them (text and data parts).
+export const conversations = pgTable(
+  "conversations",
+  {
+    id: uuid("id").primaryKey(),
+    sessionId: uuid("session_id").notNull(),
+    title: text("title").notNull(),
+    messages: jsonb("messages").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("conversations_session_updated_idx").on(t.sessionId, t.updatedAt),
+    index("conversations_updated_idx").on(t.updatedAt),
   ],
 );
 

@@ -24,7 +24,8 @@ test.describe("layout on common devices", () => {
       const composer = page.locator("#question");
       await expect(composer).toBeVisible();
       await expect(composer).toBeInViewport();
-      await expect(page.getByRole("banner")).toBeInViewport();
+      // Desktop keeps the brand in the sidebar; the header only exists below lg.
+      await expect(page.getByRole("link", { name: "RAG Next Demo" }).first()).toBeInViewport();
 
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

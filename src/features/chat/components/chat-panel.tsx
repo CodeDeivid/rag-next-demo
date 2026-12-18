@@ -9,6 +9,7 @@ import {
   ArrowUp,
   Loader2,
   RotateCcw,
+  Search,
   Sparkles,
   Square,
 } from "lucide-react";
@@ -124,18 +125,21 @@ export function ChatPanel({
   }
 
   const examples = t.raw("empty.examples") as string[];
+  const asked = new Set(messages.filter((m) => m.role === "user").map((m) => messageText(m)));
+  // Suggestions are the example questions not asked yet: no extra model call, no quota spent.
+  const followUps =
+    !busy && !error && lastAssistant && messageText(lastAssistant)
+      ? examples.filter((q) => !asked.has(q)).slice(0, 2)
+      : [];
   const enter = reduceMotion ? false : { opacity: 0, y: 8 };
 
   return (
     <section
       id="chat"
       aria-labelledby="chat-title"
-      className="relative flex min-h-0 flex-col bg-background lg:rounded-xl lg:border lg:bg-card"
+      className="relative flex min-h-0 flex-col bg-background lg:bg-transparent"
     >
-      <h2
-        id="chat-title"
-        className="sr-only lg:not-sr-only lg:px-5 lg:pt-4 lg:text-sm lg:font-medium"
-      >
+      <h2 id="chat-title" className="sr-only">
         {t("title")}
       </h2>
 
@@ -173,7 +177,7 @@ export function ChatPanel({
             )}
           </div>
         ) : (
-          <ol className="mx-auto flex max-w-3xl flex-col gap-4" aria-label={t("conversation")}>
+          <ol className="mx-auto flex max-w-2xl flex-col gap-2" aria-label={t("conversation")}>
             {messages.map((m, i) => {
               const text = messageText(m);
               return (
@@ -182,10 +186,10 @@ export function ChatPanel({
                   initial={enter}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.2, ease: "easeOut" }}
-                  className={m.role === "user" ? "ml-auto max-w-[85%]" : "w-full"}
+                  className={m.role === "user" ? "w-full" : "w-full"}
                 >
                   {m.role === "user" ? (
-                    <p className="rounded-2xl rounded-br-md bg-primary px-3.5 py-2 text-sm whitespace-pre-wrap text-primary-foreground">
+                    <p className="pt-6 text-xl leading-snug font-semibold tracking-tight text-balance whitespace-pre-wrap">
                       <span className="sr-only">{t("you")} </span>
                       {text}
                     </p>
@@ -207,6 +211,25 @@ export function ChatPanel({
               );
             })}
           </ol>
+        )}
+
+        {followUps.length > 0 && (
+          <section aria-label={t("followUps.title")} className="mx-auto mt-2 max-w-2xl">
+            <ul>
+              {followUps.map((q) => (
+                <li key={q} className="border-b">
+                  <button
+                    type="button"
+                    onClick={() => send(q)}
+                    className="flex w-full items-center gap-2.5 py-2.5 text-left text-sm outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
+                    <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                    {q}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
 
         {(phase === "searching" || phase === "writing") && (
@@ -247,12 +270,12 @@ export function ChatPanel({
         </Button>
       )}
 
-      <div className="shrink-0 border-t bg-background/95 px-4 pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] backdrop-blur lg:rounded-b-xl lg:bg-card lg:px-5">
+      <div className="shrink-0 px-4 pt-2 pb-[max(env(safe-area-inset-bottom),0.75rem)] lg:px-5 lg:pb-4">
         <p className="sr-only" role="status" aria-live="polite">
           {announcement}
         </p>
         <form
-          className="mx-auto flex max-w-3xl items-end gap-2"
+          className="mx-auto flex max-w-2xl flex-col rounded-2xl border bg-card p-2 shadow-float transition-shadow duration-150 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/25"
           onSubmit={(e) => {
             e.preventDefault();
             submit();
@@ -277,39 +300,39 @@ export function ChatPanel({
             aria-describedby="question-hint"
             aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}
             // ~6 lines, then it scrolls.
-            className="max-h-38 min-h-11 resize-none bg-background"
+            className="max-h-38 min-h-11 resize-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 dark:bg-transparent"
             rows={1}
           />
-          {busy ? (
-            <Button
-              type="button"
-              size="icon-lg"
-              variant="outline"
-              className="size-11"
-              onClick={handleStop}
-              aria-label={t("composer.stop")}
-              aria-keyshortcuts="Escape"
-            >
-              <Square className="fill-current" />
-            </Button>
-          ) : (
-            <Button
-              type="submit"
-              size="icon-lg"
-              className="size-11"
-              disabled={!input.trim()}
-              aria-label={t("composer.send")}
-            >
-              <ArrowUp />
-            </Button>
-          )}
+          <div className="flex items-center gap-3 px-1">
+            <p id="question-hint" className="hidden text-xs text-muted-foreground sm:block">
+              {t("composer.hint", { shortcut: isMac ? "⌘K" : "Ctrl+K" })}
+            </p>
+            <span className="ml-auto" />
+            {busy ? (
+              <Button
+                type="button"
+                size="icon-lg"
+                variant="outline"
+                className="size-9 rounded-xl"
+                onClick={handleStop}
+                aria-label={t("composer.stop")}
+                aria-keyshortcuts="Escape"
+              >
+                <Square className="fill-current" />
+              </Button>
+            ) : (
+              <Button
+                type="submit"
+                size="icon-lg"
+                className="size-9 rounded-xl"
+                disabled={!input.trim()}
+                aria-label={t("composer.send")}
+              >
+                <ArrowUp />
+              </Button>
+            )}
+          </div>
         </form>
-        <p
-          id="question-hint"
-          className="mx-auto mt-1.5 hidden max-w-3xl text-xs text-muted-foreground sm:block"
-        >
-          {t("composer.hint", { shortcut: isMac ? "⌘K" : "Ctrl+K" })}
-        </p>
       </div>
     </section>
   );

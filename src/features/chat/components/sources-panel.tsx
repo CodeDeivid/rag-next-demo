@@ -1,8 +1,10 @@
-import { useEffect, useRef } from "react";
-import { useTranslations } from "next-intl";
+import { useEffect, useRef, useState } from "react";
+import { useFormatter, useTranslations } from "next-intl";
 import { BookOpen } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { DocumentTab } from "@/features/chat/components/sources/document-tab";
+import { InspectorTab } from "@/features/chat/components/sources/inspector-tab";
 import { SourceCard } from "@/features/chat/components/sources/source-card";
 import { useHoveredCitation } from "@/features/chat/hooks/use-hovered-citation";
 import type { RagUIMessage, RetrievedChunk } from "@/features/rag/types";
@@ -29,8 +31,18 @@ type SourcesPanelProps = {
 
 export function SourcesPanel({ message, isLatest, pending, highlight, bare }: SourcesPanelProps) {
   const t = useTranslations("chat.sources");
+  const f = useFormatter();
+  const trace = message?.parts.find((p) => p.type === "data-trace")?.data;
   const chunks = message ? getSources(message) : null;
   const listRef = useRef<HTMLOListElement>(null);
+  const [tab, setTab] = useState<"sources" | "inspector" | "document">("sources");
+  const [viewerDoc, setViewerDoc] = useState<string | undefined>();
+  // A citation click always brings the cards back (store-previous-value pattern, no effect).
+  const [seenKey, setSeenKey] = useState(highlight?.key ?? 0);
+  if ((highlight?.key ?? 0) !== seenKey) {
+    setSeenKey(highlight?.key ?? 0);
+    setTab("sources");
+  }
   const hovered = useHoveredCitation(message?.id ?? null);
   const active = hovered ?? highlight?.n ?? null;
 
@@ -58,25 +70,54 @@ export function SourcesPanel({ message, isLatest, pending, highlight, bare }: So
         bare ? "h-full max-h-[85dvh]" : "rounded-xl border bg-card",
       )}
     >
-      {/* In a sheet, the close button sits in the top-right corner: leave it room. */}
-      <header className={cn("flex items-baseline gap-2 px-4 pt-4 pb-3", bare && "pr-14")}>
-        <h2 id="sources-title" className="text-sm font-medium">
-          {t("title")}
-        </h2>
-        {chunks && (
-          <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-            {t("count", { count: chunks.length })}
-          </span>
+      <h2 id="sources-title" className="sr-only">
+        {t("title")}
+      </h2>
+      <div
+        role="tablist"
+        aria-label={t("tabsLabel")}
+        className={cn(
+          "mx-4 mt-4 mb-1 flex gap-0.5 rounded-lg bg-muted p-0.5",
+          bare && "mr-14 lg:mr-4",
         )}
-        {message && (
-          <span className="ml-auto text-xs text-muted-foreground">
-            {isLatest ? t("latest") : t("selected")}
-          </span>
-        )}
-      </header>
+      >
+        {(["sources", "inspector", "document"] as const).map((id) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            id={`tab-${id}`}
+            aria-selected={tab === id}
+            aria-controls="side-tabpanel"
+            onClick={() => setTab(id)}
+            className={cn(
+              "flex-1 rounded-md px-2 py-1 text-sm font-medium text-muted-foreground transition-colors duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+              tab === id && "bg-card text-foreground shadow-xs",
+            )}
+          >
+            {t(`tab.${id}`)}
+          </button>
+        ))}
+      </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-[max(env(safe-area-inset-bottom),1rem)]">
-        {!message ? (
+      <div
+        id="side-tabpanel"
+        role="tabpanel"
+        aria-labelledby={`tab-${tab}`}
+        className="min-h-0 flex-1 overflow-y-auto px-4 pb-[max(env(safe-area-inset-bottom),1rem)]"
+      >
+        {tab === "sources" && chunks && (
+          <p className="flex items-baseline justify-between py-2.5 text-sm text-muted-foreground">
+            <span>{t("used", { count: chunks.length })}</span>
+            <span>{t("relevance")}</span>
+          </p>
+        )}
+        {message && <span className="sr-only">{isLatest ? t("latest") : t("selected")}</span>}
+        {tab === "inspector" ? (
+          <InspectorTab trace={trace} />
+        ) : tab === "document" ? (
+          <DocumentTab sources={chunks ?? []} focusId={viewerDoc} />
+        ) : !message ? (
           <div className="rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">
             <BookOpen className="mx-auto mb-2 size-5" aria-hidden />
             {t("empty")}
@@ -102,10 +143,26 @@ export function SourcesPanel({ message, isLatest, pending, highlight, bare }: So
           <ol ref={listRef} className="flex flex-col gap-3">
             {chunks.map((chunk, i) => (
               <li key={chunk.id}>
-                <SourceCard chunk={chunk} n={i + 1} highlighted={active === i + 1} />
+                <SourceCard
+                  chunk={chunk}
+                  n={i + 1}
+                  highlighted={active === i + 1}
+                  onOpenDocument={() => {
+                    setViewerDoc(chunk.documentId);
+                    setTab("document");
+                  }}
+                />
               </li>
             ))}
           </ol>
+        )}
+        {trace && trace.scores.some((x) => !x.used) && (
+          <p className="mt-3 flex items-center gap-2 rounded-xl border border-dashed px-3 py-2.5 text-sm text-muted-foreground">
+            {t("belowCount", {
+              count: trace.scores.filter((x) => !x.used).length,
+              min: f.number(trace.minScore, { style: "percent" }),
+            })}
+          </p>
         )}
       </div>
     </section>

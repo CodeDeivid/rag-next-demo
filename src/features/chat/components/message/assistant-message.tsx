@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import dynamic from "next/dynamic";
 import { messageText } from "@/features/chat/components/message/message-text";
+import { AnswerTrace } from "@/features/chat/components/message/answer-trace";
 import { NotFoundCard } from "@/features/chat/components/message/not-found-card";
 import { getSources } from "@/features/chat/components/sources-panel";
 import { isNotFoundAnswer } from "@/features/chat/markdown/is-not-found-answer";
@@ -50,6 +51,7 @@ export function AssistantMessage({
   const text = messageText(message);
   const chunks = getSources(message);
   const verdict = message.parts.find((p) => p.type === "data-verification")?.data;
+  const trace = message.parts.find((p) => p.type === "data-trace")?.data;
   const notFound = !streaming && isNotFoundAnswer(text);
   const [copied, setCopied] = useState(false);
 
@@ -65,12 +67,10 @@ export function AssistantMessage({
     <div
       // Clicking anywhere selects for mouse users; the sources chip is the keyboard path.
       onClick={onSelect}
-      className={cn(
-        "rounded-xl border px-3 py-2.5 transition-colors duration-150 sm:px-4",
-        selected ? "border-ring/60 bg-card" : "border-transparent hover:bg-muted/40",
-      )}
+      className={cn("pb-6 transition-colors duration-150", "border-b")}
     >
       <span className="sr-only">{t("assistant")} </span>
+      {trace && <AnswerTrace trace={trace} defaultOpen={selected} />}
       {notFound ? (
         <NotFoundCard />
       ) : text ? (
@@ -88,9 +88,14 @@ export function AssistantMessage({
       )}
 
       {verdict && (
-        <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+        <p
+          className={cn(
+            "mt-3 flex items-center gap-1.5 text-sm font-medium",
+            verdict.supported ? "text-success" : "text-muted-foreground",
+          )}
+        >
           {verdict.supported ? (
-            <ShieldCheck className="size-3.5" aria-hidden />
+            <ShieldCheck className="size-4" aria-hidden />
           ) : (
             <ShieldAlert className="size-3.5 text-destructive" aria-hidden />
           )}

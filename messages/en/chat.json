@@ -2,12 +2,12 @@
   "title": "Ask your documents",
   "empty": {
     "intro": "Ask a question and the answer is written only from your documents, with a citation for every claim.",
-    "preloaded": "Two example policies (remote work and expenses) are already loaded. Try one of these:",
+    "preloaded": "Four example documents (the project, technical decisions, Deivid's profile and a fictional handbook) are already loaded. Try:",
     "noDocuments": "Upload a document first, then ask a question about it.",
     "examples": [
-      "How many days a week can I work remotely?",
-      "What is the yearly learning budget?",
-      "Can I work from another country, and for how long?"
+      "How does the search decide which excerpts go to the model?",
+      "What technical decisions were made in this project?",
+      "What is Deivid's stack and experience?"
     ]
   },
   "conversation": "Conversation",
@@ -79,6 +79,75 @@
     "similarityHint": "Similarity score (1 − cosine distance)",
     "card": "Source {n}: {name}",
     "showMore": "Show more",
-    "showLess": "Show less"
+    "showLess": "Show less",
+    "used": "{count, plural, =0 {No excerpts used} one {# excerpt used} other {# excerpts used}} in the answer",
+    "relevance": "Relevance",
+    "below": "Left out",
+    "belowCount": "{count, plural, one {# excerpt is} other {# excerpts are}} below the minimum score of {min}",
+    "distTitle": "How the search decided",
+    "distCandidates": "{count, plural, one {# candidate} other {# candidates}}",
+    "minScore": "minimum score",
+    "distHint": "Only excerpts right of the line go to the model.",
+    "tabsLabel": "Side panel",
+    "tab": {
+      "sources": "Sources",
+      "inspector": "Inspector",
+      "document": "Document"
+    },
+    "openDocument": "Open in document"
+  },
+  "trace": {
+    "title": "How I got to this answer",
+    "search": "Searched your documents",
+    "read": "{count, plural, =0 {No excerpt passed the minimum score} one {Read # excerpt, it passed the minimum score} other {Read # excerpts, {used} passed the minimum score}}",
+    "write": "Wrote the answer",
+    "verify": "A second agent checked the claims",
+    "total": "{seconds} s"
+  },
+  "citationPreview": "{name}, excerpt #{index}, {score}",
+  "history": {
+    "title": "Conversations",
+    "new": "New conversation",
+    "empty": "Conversations from this session show up here.",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "earlier": "Earlier",
+    "delete": "Delete conversation",
+    "untitled": "Untitled conversation",
+    "search": "Search conversations"
+  },
+  "tabs": {
+    "label": "Side panel",
+    "sources": "Sources",
+    "inspector": "Inspector",
+    "document": "Document"
+  },
+  "inspector": {
+    "model": "Model",
+    "empty": "The inspector shows up after the first answer.",
+    "steps": "Time per step",
+    "total": "Total",
+    "noTrace": "This answer was saved before the inspector existed."
+  },
+  "viewer": {
+    "empty": "Pick an answer with sources to open the document.",
+    "pick": "Document",
+    "loading": "Loading document…",
+    "error": "Could not open the document.",
+    "cited": "cited in the answer",
+    "map": "Excerpt map"
+  },
+  "shell": {
+    "newTitle": "New conversation",
+    "documents": "{count, plural, one {# document} other {# documents}}",
+    "copy": "Copy conversation",
+    "copied": "Conversation copied"
+  },
+  "followUps": {
+    "title": "Keep asking"
+  },
+  "sidebar": {
+    "quality": "Quality",
+    "filter": "Search conversations"
   }
 }

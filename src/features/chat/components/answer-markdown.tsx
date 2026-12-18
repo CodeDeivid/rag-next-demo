@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { Streamdown, defaultComponents, defaultRemarkPlugins, type Components } from "streamdown";
 import { setHoveredCitation } from "@/features/chat/hooks/use-hovered-citation";
 import { CITATION_HREF_PREFIX, remarkCitations } from "@/features/chat/markdown/remark-citations";
@@ -26,6 +26,7 @@ export function AnswerMarkdown({
   messageId,
 }: AnswerMarkdownProps) {
   const t = useTranslations("chat");
+  const f = useFormatter();
   const components = useMemo<Components>(
     () => ({
       // No remote images: a document or the model could use one to leak data with zero clicks.
@@ -39,29 +40,45 @@ export function AnswerMarkdown({
         if (!chunk) return <>{children}</>;
         const enter = () => messageId && setHoveredCitation({ messageId, n });
         const leave = () => setHoveredCitation(null);
+        const score = f.number(Math.max(0, Math.min(1, chunk.score)), { style: "percent" });
         return (
-          <button
-            type="button"
-            onClick={() => onCite(n)}
-            onPointerEnter={enter}
-            onPointerLeave={leave}
-            onFocus={enter}
-            onBlur={leave}
-            aria-label={t("citation", { n, name: chunk.documentName })}
-            title={chunk.documentName}
-            className="relative mx-0.5 inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-md border border-border bg-muted px-1 align-[0.1em] font-mono text-[0.7rem] leading-none font-medium text-foreground transition-colors duration-150 outline-none before:absolute before:-inset-3 before:content-[''] not-pointer-coarse:before:hidden hover:border-primary hover:bg-highlight focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            {n}
-          </button>
+          <span className="group/cite relative inline-block">
+            <button
+              type="button"
+              onClick={(e) => {
+                // The message wrapper also selects on click and would clear the pinned citation.
+                e.stopPropagation();
+                onCite(n);
+              }}
+              onPointerEnter={enter}
+              onPointerLeave={leave}
+              onFocus={enter}
+              onBlur={leave}
+              aria-label={t("citation", { n, name: chunk.documentName })}
+              className="relative mr-0.5 ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-highlight px-1 align-[0.1em] text-[0.7rem] leading-none font-bold text-primary transition-colors duration-150 outline-none before:absolute before:-inset-3 before:content-[''] not-pointer-coarse:before:hidden hover:bg-primary hover:text-primary-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              {n}
+            </button>
+            <span
+              role="tooltip"
+              className="pointer-events-none invisible absolute top-full left-1/2 z-30 mt-2 w-72 max-w-[75vw] -translate-x-1/2 rounded-xl border bg-popover p-3 text-left text-[0.8125rem] leading-snug font-normal whitespace-normal text-popover-foreground opacity-0 shadow-float transition-opacity duration-150 not-pointer-fine:hidden group-focus-within/cite:visible group-focus-within/cite:opacity-100 group-hover/cite:visible group-hover/cite:opacity-100"
+            >
+              <span className="mb-1.5 flex items-center gap-2 font-semibold">
+                <span className="truncate">{chunk.documentName}</span>
+                <span className="ml-auto text-xs tabular-nums">{score}</span>
+              </span>
+              <span className="line-clamp-4 text-muted-foreground">{chunk.content}</span>
+            </span>
+          </span>
         );
       },
     }),
-    [chunks, onCite, messageId, t],
+    [chunks, onCite, messageId, t, f],
   );
 
   return (
     <Streamdown
-      className="text-sm leading-relaxed"
+      className="text-base leading-7"
       remarkPlugins={remarkPlugins}
       components={components}
       skipHtml

@@ -2,12 +2,12 @@
   "title": "Pergunte aos seus documentos",
   "empty": {
     "intro": "Faça uma pergunta e a resposta é escrita só a partir dos seus documentos, com citação em cada afirmação.",
-    "preloaded": "Duas políticas de exemplo (trabalho remoto e despesas, em inglês) já estão carregadas. Experimente:",
+    "preloaded": "Quatro documentos de exemplo (o projeto, decisões técnicas, o perfil do Deivid e um handbook fictício) já estão carregados. Experimente:",
     "noDocuments": "Envie um documento primeiro e depois pergunte sobre ele.",
     "examples": [
-      "Quantos dias por semana posso trabalhar remoto?",
-      "Qual é o orçamento anual para cursos?",
-      "Posso trabalhar de outro país? Por quanto tempo?"
+      "Como a busca decide quais trechos vão para o modelo?",
+      "Quais decisões técnicas o Deivid tomou neste projeto?",
+      "Qual a stack e a experiência do Deivid?"
     ]
   },
   "conversation": "Conversa",
@@ -79,6 +79,75 @@
     "similarityHint": "Similaridade (1 − distância de cosseno)",
     "card": "Fonte {n}: {name}",
     "showMore": "Ver mais",
-    "showLess": "Ver menos"
+    "showLess": "Ver menos",
+    "used": "{count, plural, =0 {Nenhum trecho usado} one {# trecho usado} other {# trechos usados}} na resposta",
+    "relevance": "Relevância",
+    "below": "Fora da resposta",
+    "belowCount": "{count, plural, one {# trecho abaixo} other {# trechos abaixo}} da nota mínima de {min}",
+    "distTitle": "Como a busca decidiu",
+    "distCandidates": "{count, plural, one {# candidato} other {# candidatos}}",
+    "minScore": "nota mínima",
+    "distHint": "Só os trechos à direita da linha vão para o modelo.",
+    "tabsLabel": "Painel lateral",
+    "tab": {
+      "sources": "Fontes",
+      "inspector": "Inspetor",
+      "document": "Documento"
+    },
+    "openDocument": "Abrir no documento"
+  },
+  "trace": {
+    "title": "Como cheguei nessa resposta",
+    "search": "Procurei nos seus documentos",
+    "read": "{count, plural, =0 {Nenhum trecho passou da nota mínima} one {Li # trecho, passou da nota mínima} other {Li # trechos, {used} passaram da nota mínima}}",
+    "write": "Escrevi a resposta",
+    "verify": "Um segundo agente conferiu as afirmações",
+    "total": "{seconds} s"
+  },
+  "citationPreview": "{name}, trecho #{index}, {score}",
+  "history": {
+    "title": "Conversas",
+    "new": "Nova conversa",
+    "empty": "As conversas desta sessão aparecem aqui.",
+    "today": "Hoje",
+    "yesterday": "Ontem",
+    "earlier": "Antes",
+    "delete": "Apagar conversa",
+    "untitled": "Conversa sem título",
+    "search": "Buscar conversas"
+  },
+  "tabs": {
+    "label": "Painel lateral",
+    "sources": "Fontes",
+    "inspector": "Inspetor",
+    "document": "Documento"
+  },
+  "inspector": {
+    "model": "Modelo",
+    "empty": "O inspetor aparece depois da primeira resposta.",
+    "steps": "Tempo por etapa",
+    "total": "Total",
+    "noTrace": "Esta resposta foi salva antes do inspetor existir."
+  },
+  "viewer": {
+    "empty": "Escolha uma resposta com fontes para abrir o documento.",
+    "pick": "Documento",
+    "loading": "Carregando documento…",
+    "error": "Não deu para abrir o documento.",
+    "cited": "citado na resposta",
+    "map": "Mapa de trechos"
+  },
+  "shell": {
+    "newTitle": "Nova conversa",
+    "documents": "{count, plural, one {# documento} other {# documentos}}",
+    "copy": "Copiar conversa",
+    "copied": "Conversa copiada"
+  },
+  "followUps": {
+    "title": "Continue perguntando"
+  },
+  "sidebar": {
+    "quality": "Qualidade",
+    "filter": "Buscar conversas"
   }
 }

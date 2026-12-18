@@ -4,6 +4,9 @@ import { chunks, documents } from "@/db/schema";
 import type { RetrievedChunk } from "../types";
 import { embedTexts } from "./embedding-provider";
 
+/** Chunks below this cosine similarity are not sent to the model. */
+export const MIN_SCORE = 0.2;
+
 /** Top-k chunks among the session's documents and the shared examples. */
 export async function searchChunks(
   query: string,
@@ -21,6 +24,7 @@ export async function searchChunks(
     return tx
       .select({
         id: chunks.id,
+        documentId: documents.id,
         documentName: documents.name,
         chunkIndex: chunks.chunkIndex,
         content: chunks.content,
