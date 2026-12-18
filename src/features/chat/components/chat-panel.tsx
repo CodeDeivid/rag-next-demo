@@ -243,7 +243,7 @@ export function ChatPanel({
 
         {(phase === "searching" || phase === "writing") && (
           <p
-            className="mx-auto mt-3 flex max-w-3xl items-center gap-2 px-3 text-sm text-muted-foreground sm:px-4"
+            className="mx-auto mt-3 flex max-w-2xl items-center gap-2 text-sm text-muted-foreground"
             aria-hidden
           >
             <Loader2 className="size-4 motion-safe:animate-spin" />
@@ -252,7 +252,7 @@ export function ChatPanel({
         )}
 
         {error && (
-          <Alert variant="destructive" className="mx-auto mt-4 max-w-3xl">
+          <Alert variant="destructive" className="mx-auto mt-4 max-w-2xl">
             <AlertCircle />
             <AlertTitle>{t("error.title")}</AlertTitle>
             <AlertDescription>
