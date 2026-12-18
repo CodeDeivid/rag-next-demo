@@ -7,6 +7,7 @@ _Documento de exemplo, escrito a partir do LinkedIn do Deivid (linkedin.com/in/d
 Deivid Micael é engenheiro de software full stack em São Paulo, com mais de 3 anos construindo SaaS B2B e
 B2C em produção. Já passou por produtos com 350 mil usuários ativos e mais de 100 clientes white label.
 Hoje trabalha na hub xp, alocado na Afya, líder em educação médica listada na Nasdaq.
+A stack de trabalho dele é TypeScript, React, Next.js, Node.js e AWS.
 
 ## Trabalho atual
 
@@ -29,15 +30,16 @@ deles com Keycloak, NextAuth e OIDC. Na waTools (2024 a 2025), num SaaS de autom
 performance da extensão Chrome e baixou a memória de cerca de 2 GB para 400 MB, trocando Context API por Zustand.
 Criou um construtor no-code de chatbots e um motor de disparo em massa com fila e limite por cliente.
 
-## Stack
+## Stack de trabalho e experiência
 
-TypeScript, React, Next.js, Node.js (NestJS, Fastify, Express), PostgreSQL, MongoDB, Redis, Docker, AWS Lambda,
-SQS, Kafka, Zustand e Tailwind CSS. Testes com Jest, Vitest, Testing Library e Playwright, e CI/CD com GitHub
-Actions. Também trabalha com OpenAI em produção, na transcrição de áudios, e com RAG.
+A stack de trabalho do Deivid é TypeScript, React, Next.js e Node.js (NestJS, Fastify, Express), com
+PostgreSQL, MongoDB, Redis, Docker e AWS (Lambda, SQS). Usa Zustand e Tailwind CSS no front-end.
+Testa com Jest, Vitest, Testing Library e Playwright, e usa GitHub Actions para CI/CD. Também trabalha com
+OpenAI em produção, na transcrição de áudios, e com RAG. Tem mais de 3 anos de experiência com essa stack.
 
 ## Formação
 
-Bacharelado em Engenharia de Software na UNINTER, a distância, de fevereiro de 2024 a julho de 2028. Estuda
+A graduação não é a stack de trabalho dele, é o que estuda. Bacharelado em Engenharia de Software na UNINTER, a distância, de fevereiro de 2024 a julho de 2028. Estuda
 Clean Architecture, DDD, SOLID, testes e banco de dados, com prática em Java, C# e Python.
 
 ## Contato

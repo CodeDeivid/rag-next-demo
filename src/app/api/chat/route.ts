@@ -32,7 +32,8 @@ const MAX_TEXT_LENGTH = 4000;
 const HISTORY_SENT_TO_MODEL = 10;
 const MAX_TOTAL_CHARS = 20_000; // across everything sent to the model, not per part
 const MAX_BODY_BYTES = 200_000;
-const MAX_OUTPUT_TOKENS = 1200;
+// Reasoning models spend part of this budget thinking, and an empty answer is worse than a long one.
+const MAX_OUTPUT_TOKENS = 3000;
 // The free models sometimes hang. Give up before the platform kills the function (maxDuration)
 // so the user gets a clear message instead of a silently cut stream.
 const MODEL_TIMEOUT_MS = 35_000;
