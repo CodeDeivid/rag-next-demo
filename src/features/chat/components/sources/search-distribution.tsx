@@ -7,7 +7,10 @@ export function SearchDistribution({ trace }: { trace: RagTrace }) {
   const f = useFormatter();
   const pct = (v: number) => `${Math.max(0, Math.min(1, v)) * 100}%`;
   return (
-    <section aria-labelledby="dist-title" className="rounded-xl border bg-card px-3.5 pt-3 pb-3">
+    <section
+      aria-labelledby="dist-title"
+      className="relative rounded-xl border bg-card px-3.5 pt-3 pb-3"
+    >
       <h3 id="dist-title" className="flex items-baseline justify-between text-sm font-semibold">
         {t("distTitle")}
         <span className="text-xs font-normal text-muted-foreground">

@@ -232,7 +232,7 @@ export function RagWorkspace({ model }: { model: string }) {
 
   return (
     <LazyMotion features={loadMotionFeatures} strict>
-      <div className="flex h-dvh flex-col">
+      <div className="relative flex h-dvh flex-col overflow-hidden">
         <a
           href="#question"
           className="sr-only rounded-md bg-background px-3 py-2 text-sm font-medium ring-3 ring-ring/50 focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50"
@@ -247,7 +247,7 @@ export function RagWorkspace({ model }: { model: string }) {
         />
         <main
           className={cn(
-            "grid min-h-0 flex-1 lg:gap-3 lg:p-3",
+            "grid min-h-0 flex-1 lg:grid-rows-[minmax(0,1fr)] lg:gap-3 lg:p-3",
             collapsed
               ? "lg:grid-cols-[minmax(0,1fr)]"
               : "lg:grid-cols-[17rem_minmax(0,1fr)] 2xl:grid-cols-[19rem_minmax(0,1fr)]",
@@ -266,7 +266,7 @@ export function RagWorkspace({ model }: { model: string }) {
             />
             <div
               className={cn(
-                "grid min-h-0 flex-1",
+                "grid min-h-0 flex-1 lg:grid-rows-[minmax(0,1fr)]",
                 panelOpen &&
                   "lg:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_26rem]",
               )}
