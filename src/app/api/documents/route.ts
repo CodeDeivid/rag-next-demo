@@ -5,6 +5,7 @@ import { DocumentTooLongError, ingestDocument } from "@/features/rag/server/inge
 import { ensureExamples } from "@/features/rag/server/ensure-examples";
 import { listDocuments } from "@/features/rag/server/list-documents";
 import { getClientIp } from "@/features/rag/server/client-ip";
+import { readBodyWithin } from "@/features/rag/server/read-body-within";
 import { purgeExpiredThrottled } from "@/features/rag/server/purge-expired";
 import { consumeRateLimits, RateLimitedError } from "@/features/rag/server/rate-limit";
 import { LIMITS } from "@/features/rag/server/usage-limits";
@@ -15,6 +16,7 @@ import type { DocumentErrorCode, UploadEvent } from "@/features/documents/types"
 export const maxDuration = 60;
 
 const MAX_FILE_BYTES = 4 * 1024 * 1024;
+const MULTIPART_OVERHEAD_BYTES = 64 * 1024; // room for the multipart envelope around the file
 const MAX_NAME_LENGTH = 120;
 
 const uploadSchema = z.object({
@@ -49,8 +51,8 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  // Refuse before buffering the body; +64 KB leaves room for the multipart envelope.
-  if (Number(req.headers.get("content-length") ?? 0) > MAX_FILE_BYTES + 64 * 1024) {
+  // Refuse before buffering the body when the client says it is too big.
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_FILE_BYTES + MULTIPART_OVERHEAD_BYTES) {
     return fail(413, "file_too_large", "The file is larger than 4 MB");
   }
   let sessionId: string;
@@ -65,7 +67,14 @@ export async function POST(req: Request) {
     if (error instanceof RateLimitedError) return fail(429, "rate_limited", error.message);
     throw error;
   }
-  const form = await req.formData().catch(() => null);
+  // Content-Length is optional, so the limit is enforced again while reading.
+  const raw = await readBodyWithin(req, MAX_FILE_BYTES + MULTIPART_OVERHEAD_BYTES);
+  if (!raw) return fail(413, "file_too_large", "The file is larger than 4 MB");
+  const form = await new Response(raw, {
+    headers: { "content-type": req.headers.get("content-type") ?? "" },
+  })
+    .formData()
+    .catch(() => null);
   const parsed = uploadSchema.safeParse({ file: form?.get("file") });
   if (!parsed.success) {
     const issue = parsed.error.issues[0];

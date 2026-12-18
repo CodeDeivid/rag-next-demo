@@ -12,6 +12,7 @@ import { getChatModel, toChatErrorMessage } from "@/features/rag/server/generati
 import { getClientIp } from "@/features/rag/server/client-ip";
 import { consumeRateLimits, RateLimitedError } from "@/features/rag/server/rate-limit";
 import { CHAT_PROVIDER_CALLS, LIMITS } from "@/features/rag/server/usage-limits";
+import { readBodyWithin } from "@/features/rag/server/read-body-within";
 import { searchChunks } from "@/features/rag/server/search-chunks";
 import { verifyAnswer } from "@/features/rag/server/verify-answer";
 import { getSessionId } from "@/features/session/server/get-session-id";
@@ -46,6 +47,14 @@ const bodySchema = z.object({
     .refine((m) => m.at(-1)?.role === "user", "the last message must be from the user"),
 });
 
+function parseJson(bytes: Uint8Array): unknown {
+  try {
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return null;
+  }
+}
+
 export async function POST(req: Request) {
   const sessionId = await getSessionId().catch(() => null);
   if (!sessionId)
@@ -68,7 +77,11 @@ export async function POST(req: Request) {
     return Response.json({ error: "Request too large", code: "invalid_input" }, { status: 413 });
   }
 
-  const parsed = bodySchema.safeParse(await req.json().catch(() => null));
+  // Content-Length is optional, so the limit is enforced again while reading.
+  const raw = await readBodyWithin(req, MAX_BODY_BYTES);
+  if (!raw)
+    return Response.json({ error: "Request too large", code: "invalid_input" }, { status: 413 });
+  const parsed = bodySchema.safeParse(parseJson(raw));
   if (!parsed.success) {
     return Response.json(
       { error: parsed.error.issues[0].message, code: "invalid_input" },
