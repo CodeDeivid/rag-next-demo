@@ -13,7 +13,7 @@ import { getClientIp } from "@/features/rag/server/client-ip";
 import { consumeRateLimits, RateLimitedError } from "@/features/rag/server/rate-limit";
 import { CHAT_PROVIDER_CALLS, LIMITS } from "@/features/rag/server/usage-limits";
 import { readBodyWithin } from "@/features/rag/server/read-body-within";
-import { searchChunks } from "@/features/rag/server/search-chunks";
+import { MIN_SCORE, searchChunks } from "@/features/rag/server/search-chunks";
 import { verifyAnswer } from "@/features/rag/server/verify-answer";
 import { getSessionId } from "@/features/session/server/get-session-id";
 import { NOT_FOUND_ANSWER, RATE_LIMIT_ERROR, type RagUIMessage } from "@/features/rag/types";
@@ -123,9 +123,14 @@ export async function POST(req: Request) {
   const stream = createUIMessageStream<RagUIMessage>({
     execute: async ({ writer }) => {
       writer.write({ type: "start" });
-      const chunks = await searchChunks(question, sessionId);
+      const t0 = performance.now();
+      const candidates = await searchChunks(question, sessionId);
+      const searchMs = Math.round(performance.now() - t0);
+      // Weak matches only add noise (and tokens): they are shown as "below the minimum", not cited.
+      const chunks = candidates.filter((c) => c.score >= MIN_SCORE);
       // Sources go first so the UI can show them even if generation fails.
       writer.write({ type: "data-sources", data: { chunks } });
+      const t1 = performance.now();
 
       const result = streamText({
         model: getChatModel(),
@@ -149,9 +154,27 @@ export async function POST(req: Request) {
         if (part.type === "error" || part.type === "abort") failed = true;
         writer.write(part as InferUIMessageChunk<RagUIMessage>); // the model never emits data parts
       }
+      const answerMs = Math.round(performance.now() - t1);
+      let verifyMs: number | null = null;
       if (!failed && chunks.length && answer && !answer.includes(NOT_FOUND_ANSWER)) {
+        const t2 = performance.now();
         const supported = await verifyAnswer(chunks, answer, req.signal);
+        verifyMs = Math.round(performance.now() - t2);
         if (supported !== null) writer.write({ type: "data-verification", data: { supported } });
+        else verifyMs = null;
+      }
+      if (!failed) {
+        writer.write({
+          type: "data-trace",
+          data: {
+            searchMs,
+            answerMs,
+            verifyMs,
+            minScore: MIN_SCORE,
+            model: process.env.OPENROUTER_MODEL ?? "",
+            scores: candidates.map((c) => ({ score: c.score, used: c.score >= MIN_SCORE })),
+          },
+        });
       }
       writer.write({ type: "finish" });
     },
