@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from "react";
-import { Loader2, RefreshCw, Upload } from "lucide-react";
+import { Loader2, Plus, RefreshCw, Upload } from "lucide-react";
 import { AnimatePresence, useReducedMotion } from "motion/react";
 import * as motion from "motion/react-m";
 import { useTranslations } from "next-intl";
@@ -117,12 +117,25 @@ export function DocumentPanel({
       }}
     >
       {/* The sheet draws its close button in the top-right corner. */}
-      <CardHeader className={cn(bare && "pr-14")}>
-        <CardTitle>
+      <CardHeader className="px-5 pt-3 pb-1">
+        <CardTitle className="text-xs font-medium text-muted-foreground">
           <h2 id={titleId}>{t("title")}</h2>
         </CardTitle>
-        <CardDescription id={hintId}>{t("hint")}</CardDescription>
-        <CardAction>
+        <CardDescription id={hintId} className="sr-only">
+          {t("hint")}
+        </CardDescription>
+        <CardAction className="flex gap-0.5">
+          <Button
+            ref={uploadButtonRef}
+            variant="ghost"
+            size="icon-sm"
+            aria-describedby={hintId}
+            aria-label={t("upload")}
+            title={`${t("upload")}. ${t("dropHint")}`}
+            onClick={() => inputRef.current?.click()}
+          >
+            {busy ? <Loader2 className="motion-safe:animate-spin" /> : <Plus />}
+          </Button>
           <Button
             variant="ghost"
             size="icon-sm"
@@ -134,7 +147,7 @@ export function DocumentPanel({
         </CardAction>
       </CardHeader>
 
-      <CardContent className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
+      <CardContent className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3">
         <input
           ref={inputRef}
           type="file"
@@ -150,27 +163,6 @@ export function DocumentPanel({
             if (files.length) uploadFiles(files);
           }}
         />
-        <div
-          className={cn(
-            "flex flex-col items-center gap-1.5 rounded-xl border border-dashed border-border p-3 text-center transition-colors duration-150",
-            dragDepth > 0 && "border-primary bg-primary/5",
-          )}
-        >
-          <Button
-            ref={uploadButtonRef}
-            variant="outline"
-            className="w-full"
-            aria-describedby={hintId}
-            onClick={() => inputRef.current?.click()}
-          >
-            {busy ? <Loader2 className="motion-safe:animate-spin" /> : <Upload />}
-            {t("upload")}
-          </Button>
-          <span className="text-xs text-muted-foreground" aria-hidden>
-            {t("dropHint")}
-          </span>
-        </div>
-
         {uploads.length > 0 && (
           <ul className="flex flex-col gap-2" aria-label={t("uploads")}>
             <AnimatePresence initial={false}>
@@ -200,7 +192,9 @@ export function DocumentPanel({
             setToDelete(doc);
           }}
         />
-        <p className="mt-auto text-xs text-muted-foreground">{t("privacy")}</p>
+        <p className="mt-auto rounded-xl border bg-card px-3 py-2.5 text-xs text-muted-foreground">
+          {t("privacy")}
+        </p>
 
         <p className="sr-only" aria-live="polite">
           {uploadStatus}
