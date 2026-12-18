@@ -58,7 +58,11 @@ export const rateLimits = pgTable(
     windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
     count: integer("count").notNull().default(0),
   },
-  (t) => [primaryKey({ columns: [t.key, t.windowStart] })],
+  (t) => [
+    primaryKey({ columns: [t.key, t.windowStart] }),
+    // Cleanup deletes by age alone; the primary key starts with `key` and cannot serve it.
+    index("rate_limits_window_start_idx").on(t.windowStart),
+  ],
 );
 
 // One rating per answer per session; the question and answer are kept so a bad answer can be reviewed.
@@ -77,5 +81,7 @@ export const feedback = pgTable(
   (t) => [
     unique("feedback_session_message_unique").on(t.sessionId, t.messageId),
     index("feedback_session_created_idx").on(t.sessionId, t.createdAt),
+    // Expiry deletes by age alone, across sessions.
+    index("feedback_created_idx").on(t.createdAt),
   ],
 );

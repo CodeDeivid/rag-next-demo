@@ -5,7 +5,7 @@ import { DocumentTooLongError, ingestDocument } from "@/features/rag/server/inge
 import { ensureExamples } from "@/features/rag/server/ensure-examples";
 import { listDocuments } from "@/features/rag/server/list-documents";
 import { getClientIp } from "@/features/rag/server/client-ip";
-import { purgeExpired } from "@/features/rag/server/purge-expired";
+import { purgeExpiredThrottled } from "@/features/rag/server/purge-expired";
 import { consumeRateLimits, RateLimitedError } from "@/features/rag/server/rate-limit";
 import { LIMITS } from "@/features/rag/server/usage-limits";
 import { getSessionId, MissingSessionError } from "@/features/session/server/get-session-id";
@@ -44,7 +44,7 @@ export async function GET() {
   if (!sessionId) return fail(401, "no_session", "No session");
   await ensureExamples().catch((error) => console.error("[examples]", error));
   // Expiry must not depend on someone else uploading: clean up whenever the list is read.
-  await purgeExpired().catch((error) => console.error("[purge]", error));
+  await purgeExpiredThrottled().catch((error) => console.error("[purge]", error));
   return Response.json({ documents: await listDocuments(sessionId) });
 }
 

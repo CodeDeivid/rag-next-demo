@@ -4,6 +4,20 @@ import { rateLimits } from "@/db/schema";
 
 export class RateLimitedError extends Error {}
 
+const CLEANUP_EVERY_MS = 10 * 60 * 1000;
+let lastCleanup = 0;
+
+/** Old windows are useless; dropping them here keeps the table tiny without a cron job.
+ *  shortcut: once per instance every 10 minutes, so a cold instance may repeat it, which is harmless. */
+async function dropOldWindows() {
+  if (Date.now() - lastCleanup < CLEANUP_EVERY_MS) return;
+  lastCleanup = Date.now();
+  await db
+    .delete(rateLimits)
+    .where(sql`${rateLimits.windowStart} < now() - interval '2 days'`)
+    .catch((error) => console.error("[rate-limit cleanup]", error));
+}
+
 /** Fixed window counter in Postgres; throws once `key` used more than `limit` units in `windowSeconds`.
  *  `cost` is how many units this call uses (a request that makes several provider calls costs several). */
 export async function consumeRateLimit(
@@ -23,10 +37,7 @@ export async function consumeRateLimit(
       set: { count: sql`${rateLimits.count} + ${cost}` },
     })
     .returning({ count: rateLimits.count });
-  // Old windows are useless; dropping them here keeps the table tiny without a cron job.
-  if (row.count === cost) {
-    await db.delete(rateLimits).where(sql`${rateLimits.windowStart} < now() - interval '2 days'`);
-  }
+  await dropOldWindows();
   if (row.count > limit) throw new RateLimitedError("Too many requests, try again in a minute.");
 }
 
