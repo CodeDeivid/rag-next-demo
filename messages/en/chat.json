@@ -61,7 +61,11 @@
     "placeholder": "Ask about your documents…",
     "send": "Send question",
     "stop": "Stop generating",
-    "hint": "Enter to send · Shift+Enter new line · Esc to stop · {shortcut} focus"
+    "hint": "Enter to send · Shift+Enter new line · Esc to stop · {shortcut} focus",
+    "attach": "Attach a document",
+    "scopeAll": "All documents",
+    "mode": "Vector search",
+    "hintShort": "Enter to send"
   },
   "image": "image: {alt}",
   "citation": "Source {n}: {name}",
@@ -94,7 +98,8 @@
       "inspector": "Inspector",
       "document": "Document"
     },
-    "openDocument": "Open in document"
+    "openDocument": "Open in document",
+    "outside": "Left out"
   },
   "trace": {
     "title": "How I got to this answer",
@@ -114,7 +119,8 @@
     "earlier": "Earlier",
     "delete": "Delete conversation",
     "untitled": "Untitled conversation",
-    "search": "Search conversations"
+    "search": "Search conversations",
+    "documents": "Documents"
   },
   "tabs": {
     "label": "Side panel",
@@ -141,13 +147,23 @@
     "newTitle": "New conversation",
     "documents": "{count, plural, one {# document} other {# documents}}",
     "copy": "Copy conversation",
-    "copied": "Conversation copied"
+    "copied": "Conversation copied",
+    "share": "Share",
+    "shared": "Copied",
+    "panel": "Show or hide the sources panel"
   },
   "followUps": {
     "title": "Keep asking"
   },
   "sidebar": {
     "quality": "Quality",
-    "filter": "Search conversations"
+    "filter": "Search conversations",
+    "collapse": "Collapse the sidebar",
+    "expand": "Open the sidebar",
+    "usage": "<b>{used} of {limit}</b> questions today",
+    "usageReset": "Resets at {time}",
+    "documents": "Documents",
+    "search": "Search",
+    "usageLabel": "{used} of {limit} questions today"
   }
 }

@@ -8,6 +8,9 @@ import {
   ArrowDown,
   ArrowUp,
   Loader2,
+  Paperclip,
+  ScanSearch,
+  Library,
   RotateCcw,
   Search,
   Sparkles,
@@ -20,6 +23,7 @@ import { AssistantMessage } from "@/features/chat/components/message/assistant-m
 import { messageText } from "@/features/chat/components/message/message-text";
 import { getSources } from "@/features/chat/components/sources-panel";
 import { useChatShortcuts } from "@/features/chat/hooks/use-chat-shortcuts";
+import { ACCEPTED_EXTENSIONS } from "@/features/chat/hooks/use-documents";
 import { RATE_LIMIT_ERROR, type RagUIMessage } from "@/features/rag/types";
 
 type Phase = "searching" | "writing" | "streaming" | "idle";
@@ -49,6 +53,8 @@ type ChatPanelProps = {
   onCite: (messageId: string, n: number) => void;
   /** Mobile: open the sources sheet for this answer. */
   onShowSources: (messageId: string) => void;
+  /** Files picked with the paperclip go to the same upload queue as the documents panel. */
+  onAttach: (files: File[]) => void;
 };
 
 export function ChatPanel({
@@ -58,6 +64,7 @@ export function ChatPanel({
   onSelect,
   onCite,
   onShowSources,
+  onAttach,
 }: ChatPanelProps) {
   const t = useTranslations("chat");
   const reduceMotion = useReducedMotion();
@@ -95,7 +102,8 @@ export function ChatPanel({
     void stop();
   }
 
-  const { isMac } = useChatShortcuts({ inputRef, busy, onStop: handleStop });
+  useChatShortcuts({ inputRef, busy, onStop: handleStop });
+  const fileRef = useRef<HTMLInputElement>(null);
 
   // Follow new content only while the reader is at the bottom; scrolling up pauses it.
   const [atBottom, setAtBottom] = useState(true);
@@ -298,16 +306,43 @@ export function ChatPanel({
             }}
             placeholder={t("composer.placeholder")}
             aria-describedby="question-hint"
-            aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}
             // ~6 lines, then it scrolls.
             className="max-h-38 min-h-11 resize-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 dark:bg-transparent"
             rows={1}
           />
-          <div className="flex items-center gap-3 px-1">
-            <p id="question-hint" className="hidden text-xs text-muted-foreground sm:block">
-              {t("composer.hint", { shortcut: isMac ? "⌘K" : "Ctrl+K" })}
+          <div className="flex items-center gap-2 px-1">
+            <input
+              ref={fileRef}
+              type="file"
+              multiple
+              hidden
+              accept={ACCEPTED_EXTENSIONS.join(",")}
+              onChange={(e) => {
+                onAttach(Array.from(e.target.files ?? []));
+                e.target.value = "";
+              }}
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-9 rounded-xl"
+              aria-label={t("composer.attach")}
+              onClick={() => fileRef.current?.click()}
+            >
+              <Paperclip />
+            </Button>
+            <span className="hidden items-center gap-1.5 rounded-lg border px-2.5 py-1 text-sm sm:flex">
+              <Library className="size-4 text-muted-foreground" aria-hidden />
+              {t("composer.scopeAll")}
+            </span>
+            <span className="hidden items-center gap-1.5 rounded-lg bg-highlight px-2.5 py-1 text-sm font-medium text-foreground md:flex">
+              <ScanSearch className="size-4" aria-hidden />
+              {t("composer.mode")}
+            </span>
+            <p id="question-hint" className="ml-auto hidden text-xs text-muted-foreground sm:block">
+              {t("composer.hintShort")}
             </p>
-            <span className="ml-auto" />
             {busy ? (
               <Button
                 type="button"

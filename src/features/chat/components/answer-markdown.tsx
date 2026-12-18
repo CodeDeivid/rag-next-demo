@@ -32,6 +32,11 @@ export function AnswerMarkdown({
       // No remote images: a document or the model could use one to leak data with zero clicks.
       img: ({ alt }) =>
         alt ? <span className="text-muted-foreground">[{t("image", { alt })}]</span> : null,
+      mark: ({ children }) => (
+        <mark className="rounded-sm bg-highlight [box-decoration-break:clone] px-0.5 text-foreground">
+          {children}
+        </mark>
+      ),
       a: (props) => {
         const { href, children } = props;
         if (!href?.startsWith(CITATION_HREF_PREFIX)) return <DefaultLink {...props} />;
@@ -61,7 +66,7 @@ export function AnswerMarkdown({
             </button>
             <span
               role="tooltip"
-              className="pointer-events-none invisible absolute top-full left-1/2 z-30 mt-2 w-72 max-w-[75vw] -translate-x-1/2 rounded-xl border bg-popover p-3 text-left text-[0.8125rem] leading-snug font-normal whitespace-normal text-popover-foreground opacity-0 shadow-float transition-opacity duration-150 not-pointer-fine:hidden group-focus-within/cite:visible group-focus-within/cite:opacity-100 group-hover/cite:visible group-hover/cite:opacity-100"
+              className="pointer-events-none invisible absolute top-full left-0 z-30 mt-2 w-72 max-w-[75vw] rounded-xl border bg-popover p-3 text-left text-[0.8125rem] leading-snug font-normal whitespace-normal text-popover-foreground opacity-0 shadow-float transition-opacity duration-150 not-pointer-fine:hidden group-focus-within/cite:visible group-focus-within/cite:opacity-100 group-hover/cite:visible group-hover/cite:opacity-100"
             >
               <span className="mb-1.5 flex items-center gap-2 font-semibold">
                 <span className="truncate">{chunk.documentName}</span>
@@ -82,6 +87,7 @@ export function AnswerMarkdown({
       remarkPlugins={remarkPlugins}
       components={components}
       skipHtml
+      allowedTags={{ mark: [] }}
       isAnimating={streaming}
       caret="block"
     >

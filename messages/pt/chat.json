@@ -61,7 +61,11 @@
     "placeholder": "Pergunte sobre os seus documentos…",
     "send": "Enviar pergunta",
     "stop": "Parar a resposta",
-    "hint": "Enter envia · Shift+Enter quebra linha · Esc para · {shortcut} foca"
+    "hint": "Enter envia · Shift+Enter quebra linha · Esc para · {shortcut} foca",
+    "attach": "Anexar documento",
+    "scopeAll": "Todos os documentos",
+    "mode": "Busca vetorial",
+    "hintShort": "Enter envia"
   },
   "image": "imagem: {alt}",
   "citation": "Fonte {n}: {name}",
@@ -94,7 +98,8 @@
       "inspector": "Inspetor",
       "document": "Documento"
     },
-    "openDocument": "Abrir no documento"
+    "openDocument": "Abrir no documento",
+    "outside": "Fora da resposta"
   },
   "trace": {
     "title": "Como cheguei nessa resposta",
@@ -114,7 +119,8 @@
     "earlier": "Antes",
     "delete": "Apagar conversa",
     "untitled": "Conversa sem título",
-    "search": "Buscar conversas"
+    "search": "Buscar conversas",
+    "documents": "Documentos"
   },
   "tabs": {
     "label": "Painel lateral",
@@ -141,13 +147,23 @@
     "newTitle": "Nova conversa",
     "documents": "{count, plural, one {# documento} other {# documentos}}",
     "copy": "Copiar conversa",
-    "copied": "Conversa copiada"
+    "copied": "Conversa copiada",
+    "share": "Compartilhar",
+    "shared": "Copiado",
+    "panel": "Mostrar ou ocultar o painel de fontes"
   },
   "followUps": {
     "title": "Continue perguntando"
   },
   "sidebar": {
     "quality": "Qualidade",
-    "filter": "Buscar conversas"
+    "filter": "Buscar conversas",
+    "collapse": "Recolher a barra lateral",
+    "expand": "Abrir a barra lateral",
+    "usage": "<b>{used} de {limit}</b> perguntas hoje",
+    "usageReset": "Zera às {time}",
+    "documents": "Documentos",
+    "search": "Buscar",
+    "usageLabel": "{used} de {limit} perguntas hoje"
   }
 }

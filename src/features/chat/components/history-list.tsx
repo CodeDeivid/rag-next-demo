@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Gauge, Plus, Search, Trash2 } from "lucide-react";
+import { useState, type RefObject } from "react";
+import { FolderOpen, Gauge, Plus, Search, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { ConversationSummary } from "@/features/rag/types";
@@ -15,7 +15,21 @@ type HistoryListProps = {
   canStartNew: boolean;
   /** Epoch ms used to group by day. */
   now: number;
+  searchRef: RefObject<HTMLInputElement | null>;
+  isMac: boolean;
+  onDocuments: () => void;
 };
+
+function Kbd({ children }: { children: string }) {
+  return (
+    <kbd
+      aria-hidden
+      className="ml-auto hidden rounded border bg-muted/60 px-1.5 font-sans text-[0.6875rem] font-medium text-muted-foreground lg:inline"
+    >
+      {children}
+    </kbd>
+  );
+}
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -36,6 +50,9 @@ export function HistoryList({
   onDelete,
   canStartNew,
   now,
+  searchRef,
+  isMac,
+  onDocuments,
 }: HistoryListProps) {
   const t = useTranslations("chat.history");
   const tn = useTranslations("common.nav");
@@ -53,12 +70,15 @@ export function HistoryList({
         <Search className="size-4 shrink-0" aria-hidden />
         <span className="sr-only">{t("search")}</span>
         <input
+          ref={searchRef}
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("search")}
+          aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}
           className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground"
         />
+        <Kbd>{isMac ? "⌘K" : "Ctrl K"}</Kbd>
       </label>
       <button
         type="button"
@@ -67,12 +87,22 @@ export function HistoryList({
         className="mt-1 flex items-center gap-2.5 rounded-lg border bg-card px-2.5 py-1.5 text-sm font-medium outline-none hover:bg-foreground/5 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60"
       >
         <Plus className="size-4 text-primary" aria-hidden /> {t("new")}
+        <Kbd>C</Kbd>
+      </button>
+      <button
+        type="button"
+        onClick={onDocuments}
+        className="hidden items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm font-medium outline-none hover:bg-foreground/5 focus-visible:ring-3 focus-visible:ring-ring/50 lg:flex"
+      >
+        <FolderOpen className="size-4 text-muted-foreground" aria-hidden /> {t("documents")}
+        <Kbd>GD</Kbd>
       </button>
       <Link
         href="/quality"
         className="hidden items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm font-medium outline-none hover:bg-foreground/5 focus-visible:ring-3 focus-visible:ring-ring/50 lg:flex"
       >
         <Gauge className="size-4 text-muted-foreground" aria-hidden /> {tn("quality")}
+        <Kbd>GQ</Kbd>
       </Link>
       <div className="max-h-64 min-h-0 overflow-y-auto">
         {groups.length === 0 ? (

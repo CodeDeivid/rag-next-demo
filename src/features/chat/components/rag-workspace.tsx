@@ -1,18 +1,22 @@
 "use client";
 
-import { User } from "lucide-react";
+import { PanelLeft, User } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useChat } from "@ai-sdk/react";
+import { cn } from "cn";
 import { DefaultChatTransport } from "ai";
 import { LazyMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { AppHeader } from "@/features/chat/components/app-header";
 import { ChatPanel } from "@/features/chat/components/chat-panel";
-import { AppLogo } from "@/features/brand/components/app-logo";
 import { LocaleSwitcher } from "@/features/locale/components/locale-switcher";
 import { ThemeToggle } from "@/features/theme/components/theme-toggle";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
+import { AppLogoMark } from "@/features/brand/components/app-logo";
+import { useSidebarShortcuts } from "@/features/chat/hooks/use-sidebar-shortcuts";
+import { useIsMac } from "@/features/chat/hooks/use-chat-shortcuts";
+import { useUsage } from "@/features/chat/hooks/use-usage";
 import { ShellBar } from "@/features/chat/components/shell-bar";
 import { HistoryList } from "@/features/chat/components/history-list";
 import { DocumentPanel } from "@/features/chat/components/document-panel";
@@ -33,9 +37,15 @@ const loadMotionFeatures = () => import("@/features/chat/motion-features").then(
 
 const isDesktop = () => window.matchMedia("(min-width: 64rem)").matches;
 
-export function RagWorkspace() {
+export function RagWorkspace({ model }: { model: string }) {
   const t = useTranslations("common");
   const tc = t;
+  const tch = useTranslations("chat");
+  const router = useRouter();
+  const isMac = useIsMac();
+  const searchRef = useRef<HTMLInputElement>(null);
+  const [collapsed, setCollapsed] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(true);
   const docs = useDocuments();
   const history = useConversations();
   // Created on the first saved answer: a random id during render would be frozen into the prerender.
@@ -44,6 +54,7 @@ export function RagWorkspace() {
   const chat = useChat<RagUIMessage>({
     transport: new DefaultChatTransport({ api: "/api/chat" }),
   });
+  const usage = useUsage(chat.status);
   const [docsOpen, setDocsOpen] = useState(false);
   const [sourcesOpen, setSourcesOpen] = useState(false);
 
@@ -97,15 +108,39 @@ export function RagWorkspace() {
     [history, newConversation],
   );
 
+  const focusDocuments = useCallback(() => {
+    setCollapsed(false);
+    const el = document.querySelector<HTMLElement>("[data-docs]");
+    el?.scrollIntoView({ block: "nearest" });
+    el?.focus();
+  }, []);
+  useSidebarShortcuts({
+    searchRef,
+    onNew: newConversation,
+    onDocuments: focusDocuments,
+    onQuality: () => router.push("/quality"),
+  });
+
   const sidebar = (bare: boolean) => (
     <div className="flex min-h-0 w-full flex-col">
-      <div className="hidden items-center px-5 pt-2 pb-1 lg:flex">
+      <div className="hidden items-center justify-between px-5 pt-2 pb-1 lg:flex">
         <Link
           href="/"
-          className="rounded-md text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          aria-label={t("appName")}
+          className="flex items-center gap-2 rounded-md font-heading text-lg font-semibold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          <AppLogo className="[&_svg]:text-primary" />
+          <AppLogoMark className="size-6 text-primary" />
+          rag
         </Link>
+        <button
+          type="button"
+          aria-label={tch("sidebar.collapse")}
+          aria-expanded
+          onClick={() => setCollapsed(true)}
+          className="flex size-8 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-foreground/5 focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <PanelLeft className="size-4" />
+        </button>
       </div>
       <HistoryList
         conversations={history.conversations}
@@ -115,10 +150,37 @@ export function RagWorkspace() {
         onNew={newConversation}
         onOpen={(id) => void openConversation(id)}
         onDelete={(id) => void deleteConversation(id)}
+        searchRef={searchRef}
+        isMac={isMac}
+        onDocuments={focusDocuments}
       />
-      <div className="mt-3 flex min-h-0 flex-1">
+      <div data-docs tabIndex={-1} className="mt-3 flex min-h-0 flex-1 outline-none">
         <DocumentPanel {...docs} bare={bare} />
       </div>
+      {usage && (
+        <div className="mx-3 mb-2 hidden rounded-xl border bg-card px-3 py-2.5 text-xs lg:block">
+          <p className="text-muted-foreground">
+            {tch.rich("sidebar.usage", {
+              used: usage.used,
+              limit: usage.limit,
+              b: (c) => <b className="font-semibold text-foreground">{c}</b>,
+            })}
+          </p>
+          <div
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={usage.limit}
+            aria-valuenow={usage.used}
+            aria-label={tch("sidebar.usageLabel", { used: usage.used, limit: usage.limit })}
+            className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted"
+          >
+            <div
+              className="h-full rounded-full bg-primary"
+              style={{ width: `${(usage.used / usage.limit) * 100}%` }}
+            />
+          </div>
+        </div>
+      )}
       <div className="hidden items-center gap-2 border-t px-4 py-2.5 lg:flex">
         <span
           aria-hidden
@@ -183,22 +245,32 @@ export function RagWorkspace() {
           onOpenSources={() => setSourcesOpen(true)}
           hasSources={!!selected}
         />
-        <main className="grid min-h-0 flex-1 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-3 lg:p-3 2xl:grid-cols-[19rem_minmax(0,1fr)]">
-          <div className="hidden min-h-0 lg:flex">{sidebar(true)}</div>
+        <main
+          className={cn(
+            "grid min-h-0 flex-1 lg:gap-3 lg:p-3",
+            collapsed
+              ? "lg:grid-cols-[minmax(0,1fr)]"
+              : "lg:grid-cols-[17rem_minmax(0,1fr)] 2xl:grid-cols-[19rem_minmax(0,1fr)]",
+          )}
+        >
+          <div className={cn("hidden min-h-0", !collapsed && "lg:flex")}>{sidebar(true)}</div>
           <div className="flex min-h-0 flex-col lg:overflow-hidden lg:rounded-2xl lg:border lg:bg-card lg:shadow-float">
             <ShellBar
               messages={chat.messages}
               documentCount={docs.documents?.length ?? null}
-              model={
-                [...chat.messages]
-                  .reverse()
-                  .flatMap((m) =>
-                    m.parts.flatMap((p) => (p.type === "data-trace" ? [p.data.model] : [])),
-                  )
-                  .at(0) ?? ""
-              }
+              model={model}
+              sidebarHidden={collapsed}
+              onShowSidebar={() => setCollapsed(false)}
+              panelOpen={panelOpen}
+              onTogglePanel={() => setPanelOpen((v) => !v)}
             />
-            <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_26rem]">
+            <div
+              className={cn(
+                "grid min-h-0 flex-1",
+                panelOpen &&
+                  "lg:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_26rem]",
+              )}
+            >
               <ChatPanel
                 chat={chat}
                 hasDocuments={docs.documents ? docs.documents.length > 0 : null}
@@ -206,8 +278,9 @@ export function RagWorkspace() {
                 onSelect={select}
                 onCite={cite}
                 onShowSources={showSources}
+                onAttach={docs.uploadFiles}
               />
-              <div className="hidden min-h-0 border-l bg-muted/40 lg:flex">
+              <div className={cn("hidden min-h-0 border-l bg-muted/40", panelOpen && "lg:flex")}>
                 {sourcesPanel(true)}
               </div>
             </div>

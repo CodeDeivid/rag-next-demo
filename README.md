@@ -8,7 +8,8 @@
 
 A chat over **your own documents** where every answer shows where it came from. Upload Markdown or
 text-based PDFs, ask in Portuguese or English, and get a streamed answer written only from your files,
-with numbered citations that highlight the exact excerpt and its similarity score.
+with numbered citations that highlight the exact excerpt and its similarity score. Conversations are
+saved per session, and an inspector shows what the search and the models did for each answer.
 
 |                         Light                         |                        Dark                         |
 | :---------------------------------------------------: | :-------------------------------------------------: |
@@ -32,19 +33,28 @@ Last run: [evals/REPORT.md](evals/REPORT.md). The checks are pattern based and t
 ## What makes it more than a tutorial
 
 - **The AI is transparent.** Sources arrive before the first token, so the panel fills while the answer
-  streams. Citations `[1]` `[2]` are buttons: hover or focus one and its source card highlights, with the
-  file name, chunk number and a similarity bar. When nothing in the documents supports an answer, the
-  interface says so in a distinct card instead of letting the model improvise.
+  streams. Citations `[1]` `[2]` are buttons: hover or focus one and a preview shows the excerpt, and its
+  source card highlights with the file name, chunk number and a similarity bar. When nothing in the
+  documents supports an answer, the interface says so in a distinct card instead of letting the model
+  improvise.
+- **Every answer shows its work.** A trace lists the steps with their timings: search, how many excerpts
+  passed the minimum score, writing, and the check by the second agent. The Inspector tab adds the model
+  and a chart of every candidate score against the 20% cut-off, the Sources tab lists what was left out,
+  and the Document tab opens the whole file with the cited excerpts marked.
+- **History.** Each conversation is saved after its answer is complete and listed by day in the sidebar,
+  with search and delete. Conversations are scoped to the session and expire after 7 days.
 - **The user stays in control.** Stop the answer (button or Esc), regenerate it, copy it, delete documents.
 - **Feedback closes the loop.** Thumbs up and down on every answer, with an optional comment on thumbs down.
   The `/quality` page shows the approval rate and the latest negative answers, scoped to your session.
 - **Private by construction.** Every visitor gets an anonymous session. Documents, searches and feedback
-  are scoped to it on the server; nobody can see or delete anyone else's files. Two shared example
-  documents are preloaded and read-only, so the demo works in ten seconds without uploading anything.
+  are scoped to it on the server; nobody can see or delete anyone else's files. Four shared example
+  documents (in Portuguese: how the project works, its technical decisions, the author's profile and a
+  fictional engineering handbook) are preloaded and read-only, so the demo works in ten seconds without
+  uploading anything.
 - **Two languages.** Portuguese (default) and English, with every string in message files and dates and
   numbers formatted by `Intl`. Documents can be in any language: a Portuguese question is answered from
   an English document because the embedding model is multilingual.
-- **Built for phones first.** Below 1024 px the chat fills the screen and documents and sources open as
+- **Built for phones first.** Below 1024 px the chat fills the screen and the sidebar and sources open as
   sheets; touch targets are at least 44 px and the composer respects the keyboard and safe areas.
 
 ## How it works
@@ -62,7 +72,8 @@ flowchart LR
     Q[Question] --> G[Embed question]
     G --> H[Top 5 by cosine<br/>session + examples]
     F -.-> H
-    H --> I[Prompt with delimited excerpts<br/>answer only from them]
+    H --> M[Drop excerpts under<br/>20% similarity]
+    M --> I[Prompt with delimited excerpts<br/>answer only from them]
     I --> J[Free LLM via OpenRouter]
     J --> K[Streamed answer + cited sources]
   end
@@ -96,6 +107,7 @@ listed in `.env.example`.
 
 ```bash
 pnpm test        # unit tests: chunking, prompt building, citations, parsing
+pnpm test:integration   # ingestion and search against a real pgvector
 pnpm test:e2e    # Playwright + axe: a11y, responsive, upload, chat, session isolation
 pnpm storybook   # components with their states
 ```
@@ -120,6 +132,11 @@ is a `WHERE` clause, and search is one SQL query with an HNSW index. For thousan
 vector store adds nothing, and Neon gives the same setup for free. Vectors are stored as `halfvec(2048)`
 because the HNSW index caps plain vectors at 2,000 dimensions; half precision costs a negligible amount of
 retrieval quality.
+
+**A minimum score before the model.** The five nearest chunks are always retrieved, but those under 20%
+similarity are not sent to the model. They only add noise and tokens, and a model given a weak excerpt
+tends to justify it. The chat stream ends with a trace (timings, every candidate score, the model id), so
+the cut stays visible in the Inspector instead of being a hidden rule.
 
 **~800-character chunks with 150 characters of overlap.** Small enough that the top 5 excerpts fit in a free
 model's context and stay on one idea, big enough to keep a paragraph together. The overlap keeps a sentence
@@ -146,8 +163,8 @@ one file.
 Targeting WCAG 2.1 AA, checked automatically on every pull request with axe in light and dark, on desktop
 and phone, including the error and dialog states.
 
-- Full keyboard use: `Enter` sends, `Shift+Enter` new line, `Esc` stops the answer, `Ctrl/⌘+K` focuses the
-  question box, and a skip link is the first tab stop.
+- Full keyboard use: `Enter` sends, `Shift+Enter` new line, `Esc` stops the answer, `Ctrl/⌘+K` searches the
+  conversations, `/` focuses the question box, `C` starts a new conversation, and a skip link is the first tab stop.
 - Focus is managed on delete (back to a stable control) and when sheets open and close.
 - Streaming is announced by status changes ("Searching your documents", "Writing the answer"), never token
   by token.
@@ -177,7 +194,7 @@ Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 ```
 src/
   app/[locale]/           pages (chat, /quality), link preview image
-  app/api/                documents (NDJSON upload), chat (stream), feedback
+  app/api/                documents (NDJSON upload, chunks), chat (stream), conversations, feedback
   db/                     Drizzle schema and client
   features/rag/core/      pure logic (chunking, prompt), unit tested
   features/rag/server/    embeddings, generation, ingestion, search, rate limits
@@ -203,7 +220,9 @@ Module boundaries are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 - Free models are rate limited; the interface shows a clear message when that happens.
 - Scanned PDFs (images) have no text layer and are rejected.
-- Retrieval is pure vector similarity: no keyword search or re-ranking yet.
+- Retrieval is pure vector similarity: no keyword search or re-ranking yet, so exact terms such as
+  acronyms can rank below looser matches.
+- Conversations and feedback are kept for 7 days and there is no export.
 - Uploads are capped at 4 MB and 300 chunks, questions at 4,000 characters, because embedding calls hit a
   free API.
 - Clearing cookies or switching browsers starts a new session; uploads expire after 24 hours.
