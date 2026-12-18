@@ -11,12 +11,13 @@ const intl = createIntlMiddleware(routing);
 export function proxy(request: NextRequest) {
   // Mutating API calls must come from our own pages: SameSite=Lax already keeps the cookie off
   // cross-site POSTs, this also stops a foreign page from spending a visitor's IP budget.
+  // `Origin: null` (sandboxed iframes) and other junk is not a URL: refuse it instead of throwing.
   const origin = request.headers.get("origin");
   if (
     origin &&
     request.nextUrl.pathname.startsWith("/api") &&
     !["GET", "HEAD", "OPTIONS"].includes(request.method) &&
-    new URL(origin).host !== request.headers.get("host")
+    !(URL.canParse(origin) && new URL(origin).host === request.headers.get("host"))
   ) {
     return NextResponse.json({ error: "Forbidden", code: "forbidden_origin" }, { status: 403 });
   }
