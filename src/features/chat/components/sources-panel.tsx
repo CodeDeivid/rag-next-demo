@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { BookOpen } from "lucide-react";
+import { BookOpen, ChevronDown } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { DocumentTab } from "@/features/chat/components/sources/document-tab";
 import { InspectorTab } from "@/features/chat/components/sources/inspector-tab";
+import { SearchDistribution } from "@/features/chat/components/sources/search-distribution";
 import { SourceCard } from "@/features/chat/components/sources/source-card";
 import { useHoveredCitation } from "@/features/chat/hooks/use-hovered-citation";
 import type { RagUIMessage, RetrievedChunk } from "@/features/rag/types";
@@ -156,13 +157,35 @@ export function SourcesPanel({ message, isLatest, pending, highlight, bare }: So
             ))}
           </ol>
         )}
-        {trace && trace.scores.some((x) => !x.used) && (
-          <p className="mt-3 flex items-center gap-2 rounded-xl border border-dashed px-3 py-2.5 text-sm text-muted-foreground">
-            {t("belowCount", {
-              count: trace.scores.filter((x) => !x.used).length,
-              min: f.number(trace.minScore, { style: "percent" }),
-            })}
-          </p>
+        {tab === "sources" && trace && trace.scores.some((x) => !x.used) && (
+          <div className="mt-4">
+            <p className="mb-1.5 text-sm text-muted-foreground">{t("outside")}</p>
+            <details className="group rounded-xl border border-dashed px-3 py-2.5 text-sm text-muted-foreground">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+                <span>
+                  {t("belowCount", {
+                    count: trace.scores.filter((x) => !x.used).length,
+                    min: f.number(trace.minScore, { style: "percent" }),
+                  })}
+                </span>
+                <ChevronDown
+                  className="size-4 shrink-0 transition-transform group-open:rotate-180"
+                  aria-hidden
+                />
+              </summary>
+              <p className="mt-2 text-xs tabular-nums">
+                {trace.scores
+                  .filter((x) => !x.used)
+                  .map((x) => f.number(x.score, { style: "percent" }))
+                  .join(" · ")}
+              </p>
+            </details>
+          </div>
+        )}
+        {tab === "sources" && trace && chunks && chunks.length > 0 && (
+          <div className="mt-4">
+            <SearchDistribution trace={trace} />
+          </div>
         )}
       </div>
     </section>

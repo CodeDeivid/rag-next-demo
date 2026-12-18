@@ -46,10 +46,10 @@ test("skip link is the first focusable element and moves focus to the chat", asy
   await expect(page.locator(":focus")).not.toHaveAttribute("href", /#/);
 });
 
-test("Ctrl/Cmd+K focuses the question box", async ({ page, browserName }) => {
-  test.skip(browserName !== "chromium");
+test("Ctrl/Cmd+K focuses the conversation search", async ({ page, browserName, isMobile }) => {
+  test.skip(browserName !== "chromium" || isMobile);
   await page.goto("/");
   await page.locator("body").click();
   await page.keyboard.press(process.platform === "darwin" ? "Meta+k" : "Control+k");
-  await expect(page.getByRole("textbox", { name: /question|ask/i })).toBeFocused();
+  await expect(page.getByRole("searchbox")).toBeFocused();
 });

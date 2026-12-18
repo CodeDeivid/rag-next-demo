@@ -17,7 +17,7 @@ type ChatShortcuts = {
   onStop: () => void;
 };
 
-/** Esc stops a running answer; Ctrl/⌘+K focuses the question box. */
+/** Esc stops a running answer; "/" outside a text field focuses the question box. */
 export function useChatShortcuts({ inputRef, busy, onStop }: ChatShortcuts) {
   const isMac = useIsMac();
 
@@ -26,23 +26,31 @@ export function useChatShortcuts({ inputRef, busy, onStop }: ChatShortcuts) {
       if (e.defaultPrevented || e.isComposing) return;
       if (e.target instanceof HTMLInputElement && e.target.type === "file") return;
 
+      if (
+        e.key === "/" &&
+        !e.altKey &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !(
+          e.target instanceof HTMLElement &&
+          (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))
+        )
+      ) {
+        e.preventDefault();
+        inputRef.current?.focus();
+        return;
+      }
+
       const anyModifier = e.altKey || e.shiftKey || e.ctrlKey || e.metaKey;
       if (e.key === "Escape" && !anyModifier && busy) {
         e.preventDefault();
         onStop();
         return;
       }
-
-      // Only the exact combo: Ctrl+Shift+K or ⌘+Ctrl+K mean other things.
-      const primary = isMac ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey;
-      if (primary && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        inputRef.current?.focus();
-      }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [inputRef, busy, onStop, isMac]);
+  }, [inputRef, busy, onStop]);
 
   return { isMac };
 }
