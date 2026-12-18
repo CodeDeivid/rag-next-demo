@@ -71,7 +71,7 @@ jobs:
           retention-days: 7
 
   migrations:
-    name: Migrations and database tests on pgvector
+    name: Migrations apply on pgvector
     runs-on: ubuntu-latest
     services:
       postgres:
