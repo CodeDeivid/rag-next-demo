@@ -16,6 +16,8 @@
   "status": {
     "searching": "Buscando nos seus documentos…",
     "writing": "Escrevendo a resposta…",
+    "foundWriting": "{count, plural, one {# trecho encontrado} other {# trechos encontrados}}. Escrevendo a resposta…",
+    "slowHint": "O modelo gratuito está pensando, pode levar até 40 s.",
     "done": "Resposta concluída",
     "stopped": "Interrompida"
   },
