@@ -11,7 +11,7 @@ import { buildSystemPrompt } from "@/features/rag/core/build-prompt";
 import { getChatModel, toChatErrorMessage } from "@/features/rag/server/generation-provider";
 import { getClientIp } from "@/features/rag/server/client-ip";
 import { consumeRateLimits, RateLimitedError } from "@/features/rag/server/rate-limit";
-import { LIMITS } from "@/features/rag/server/usage-limits";
+import { CHAT_PROVIDER_CALLS, LIMITS } from "@/features/rag/server/usage-limits";
 import { searchChunks } from "@/features/rag/server/search-chunks";
 import { verifyAnswer } from "@/features/rag/server/verify-answer";
 import { getSessionId } from "@/features/session/server/get-session-id";
@@ -56,7 +56,8 @@ export async function POST(req: Request) {
     await consumeRateLimits([
       [`chat:${sessionId}`, LIMITS.chatPerSession],
       [`chat-ip:${ip}`, LIMITS.chatPerIp],
-      ["global:chat", LIMITS.chatGlobalDaily],
+      [`chat-ip-day:${ip}`, LIMITS.chatPerIpDaily],
+      ["global:chat", LIMITS.chatGlobalDaily, CHAT_PROVIDER_CALLS],
     ]);
   } catch (error) {
     // Same text the stream uses for a provider 429, so the UI shows one friendly message.

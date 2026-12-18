@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// The mocked insert behaves like the real upsert: it returns the running count for each key.
+// The mocked insert behaves like the real upsert: it adds the cost (the inserted count) to the running count.
 const counts = new Map<string, number>();
 vi.mock("@/db/client", () => ({
   db: {
     insert: () => ({
-      values: ({ key }: { key: string }) => ({
+      values: ({ key, count }: { key: string; count: number }) => ({
         onConflictDoUpdate: () => ({
           returning: async () => {
-            counts.set(key, (counts.get(key) ?? 0) + 1);
+            counts.set(key, (counts.get(key) ?? 0) + count);
             return [{ count: counts.get(key) }];
           },
         }),
@@ -27,6 +27,19 @@ describe("consumeRateLimit", () => {
     await consumeRateLimit("k", 2, 60);
     await consumeRateLimit("k", 2, 60);
     await expect(consumeRateLimit("k", 2, 60)).rejects.toBeInstanceOf(RateLimitedError);
+  });
+});
+
+describe("cost", () => {
+  it("spends several units in one call", async () => {
+    await consumeRateLimit("k", 6, 60, 3);
+    await consumeRateLimit("k", 6, 60, 3);
+    await expect(consumeRateLimit("k", 6, 60, 3)).rejects.toBeInstanceOf(RateLimitedError);
+  });
+
+  it("takes the cost from the entry", async () => {
+    await consumeRateLimits([["k", { limit: 10, windowSeconds: 60 }, 4]]);
+    expect(counts.get("k")).toBe(4);
   });
 });
 
