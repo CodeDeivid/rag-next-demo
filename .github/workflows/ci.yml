@@ -71,7 +71,7 @@ jobs:
           retention-days: 7
 
   migrations:
-    name: Migrations apply on pgvector
+    name: Migrations and database tests on pgvector
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -94,6 +94,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm db:migrate
+      - run: pnpm test:integration
       # Fails if schema.ts changed without a matching migration file.
       - run: pnpm db:generate && git diff --exit-code -- drizzle
 
