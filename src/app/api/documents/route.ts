@@ -6,7 +6,7 @@ import { ensureExamples } from "@/features/rag/server/ensure-examples";
 import { listDocuments } from "@/features/rag/server/list-documents";
 import { getClientIp } from "@/features/rag/server/client-ip";
 import { purgeExpired } from "@/features/rag/server/purge-expired";
-import { consumeRateLimit, RateLimitedError } from "@/features/rag/server/rate-limit";
+import { consumeRateLimits, RateLimitedError } from "@/features/rag/server/rate-limit";
 import { LIMITS } from "@/features/rag/server/usage-limits";
 import { getSessionId, MissingSessionError } from "@/features/session/server/get-session-id";
 import type { DocumentErrorCode, UploadEvent } from "@/features/documents/types";
@@ -56,12 +56,10 @@ export async function POST(req: Request) {
   let sessionId: string;
   try {
     sessionId = await getSessionId();
-    for (const [key, { limit, windowSeconds }] of [
+    await consumeRateLimits([
       [`upload:${sessionId}`, LIMITS.uploadPerSession],
       [`upload-ip:${getClientIp(req)}`, LIMITS.uploadPerIp],
-    ] as const) {
-      await consumeRateLimit(key, limit, windowSeconds);
-    }
+    ]);
   } catch (error) {
     if (error instanceof MissingSessionError) return fail(401, "no_session", "No session");
     if (error instanceof RateLimitedError) return fail(429, "rate_limited", error.message);

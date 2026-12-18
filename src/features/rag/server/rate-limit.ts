@@ -23,3 +23,12 @@ export async function consumeRateLimit(key: string, limit: number, windowSeconds
   }
   if (row.count > limit) throw new RateLimitedError("Too many requests, try again in a minute.");
 }
+
+type Rule = { readonly limit: number; readonly windowSeconds: number };
+
+/** Applies several limits in order; the first one exceeded throws `RateLimitedError`. */
+export async function consumeRateLimits(entries: readonly (readonly [string, Rule])[]) {
+  for (const [key, { limit, windowSeconds }] of entries) {
+    await consumeRateLimit(key, limit, windowSeconds);
+  }
+}

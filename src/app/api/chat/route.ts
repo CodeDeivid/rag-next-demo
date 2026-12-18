@@ -10,7 +10,7 @@ import { z } from "zod";
 import { buildSystemPrompt } from "@/features/rag/core/build-prompt";
 import { getChatModel, toChatErrorMessage } from "@/features/rag/server/generation-provider";
 import { getClientIp } from "@/features/rag/server/client-ip";
-import { consumeRateLimit, RateLimitedError } from "@/features/rag/server/rate-limit";
+import { consumeRateLimits, RateLimitedError } from "@/features/rag/server/rate-limit";
 import { LIMITS } from "@/features/rag/server/usage-limits";
 import { searchChunks } from "@/features/rag/server/search-chunks";
 import { verifyAnswer } from "@/features/rag/server/verify-answer";
@@ -53,13 +53,11 @@ export async function POST(req: Request) {
   // Per session and per IP (dropping the cookie must not reset the budget), plus a daily budget for everyone.
   const ip = getClientIp(req);
   try {
-    for (const [key, { limit, windowSeconds }] of [
+    await consumeRateLimits([
       [`chat:${sessionId}`, LIMITS.chatPerSession],
       [`chat-ip:${ip}`, LIMITS.chatPerIp],
       ["global:chat", LIMITS.chatGlobalDaily],
-    ] as const) {
-      await consumeRateLimit(key, limit, windowSeconds);
-    }
+    ]);
   } catch (error) {
     // Same text the stream uses for a provider 429, so the UI shows one friendly message.
     if (error instanceof RateLimitedError) return new Response(RATE_LIMIT_ERROR, { status: 429 });
