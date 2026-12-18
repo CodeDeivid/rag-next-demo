@@ -16,6 +16,8 @@
   "status": {
     "searching": "Searching your documents…",
     "writing": "Writing the answer…",
+    "foundWriting": "{count, plural, one {# excerpt found} other {# excerpts found}}. Writing the answer…",
+    "slowHint": "The free model is thinking, this can take up to 40 s.",
     "done": "Answer complete",
     "stopped": "Stopped"
   },

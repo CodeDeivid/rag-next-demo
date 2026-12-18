@@ -85,6 +85,19 @@ export function ChatPanel({
         ? "writing"
         : "streaming";
 
+  // Seconds since the question was sent, so a slow free model does not look frozen.
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    if (!busy) return;
+    const start = Date.now();
+    const id = setInterval(() => setElapsed(Math.floor((Date.now() - start) / 1000)), 1000);
+    return () => {
+      clearInterval(id);
+      setElapsed(0);
+    };
+  }, [busy]);
+  const foundCount = lastAssistant ? (getSources(lastAssistant)?.length ?? 0) : 0;
+
   // Announce phase changes only (React's "store previous value" pattern), never the streamed text.
   const [stopping, setStopping] = useState(false);
   const [prevPhase, setPrevPhase] = useState(phase);
@@ -242,13 +255,20 @@ export function ChatPanel({
         )}
 
         {(phase === "searching" || phase === "writing") && (
-          <p
-            className="mx-auto mt-3 flex max-w-2xl items-center gap-2 text-sm text-muted-foreground"
-            aria-hidden
-          >
-            <Loader2 className="size-4 motion-safe:animate-spin" />
-            {t(`status.${phase}`)}
-          </p>
+          <div className="mx-auto mt-3 max-w-2xl text-sm text-muted-foreground" aria-hidden>
+            <p className="flex items-center gap-2">
+              <Loader2 className="size-4 shrink-0 motion-safe:animate-spin" />
+              <span>
+                {phase === "writing" && foundCount > 0
+                  ? t("status.foundWriting", { count: foundCount })
+                  : t(`status.${phase}`)}
+              </span>
+              {elapsed >= 3 && <span className="whitespace-nowrap tabular-nums">{elapsed} s</span>}
+            </p>
+            {elapsed >= 12 && phase === "writing" && (
+              <p className="mt-1 pl-6 text-xs">{t("status.slowHint")}</p>
+            )}
+          </div>
         )}
 
         {error && (
