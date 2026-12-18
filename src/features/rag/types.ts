@@ -55,5 +55,7 @@ export type ConversationSummary = { id: string; title: string; updatedAt: string
 
 /** Error text the chat route sends when the free tier says 429. The UI matches on it. */
 export const RATE_LIMIT_ERROR = "rate_limited";
+/** Sent when the model produced nothing within the time budget, so the UI can say so. */
+export const TIMEOUT_ERROR = "The model did not answer in time.";
 
 export const NOT_FOUND_ANSWER = "não encontrei nos documentos";

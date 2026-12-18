@@ -54,7 +54,8 @@
     "invalidInput": "Não deu para enviar a pergunta. Encurte o texto ou comece uma nova conversa.",
     "generic": "Algo deu errado ao gerar a resposta.",
     "partialKept": "A resposta parcial ficou acima.",
-    "retry": "Tentar de novo"
+    "retry": "Tentar de novo",
+    "timeout": "O modelo gratuito demorou demais e não respondeu. O problema é do provedor, não do seu limite. Tente de novo em instantes."
   },
   "composer": {
     "label": "Pergunta",

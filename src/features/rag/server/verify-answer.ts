@@ -3,7 +3,7 @@ import { buildVerifierPrompt, parseVerdict } from "../core/verify-answer";
 import type { RetrievedChunk } from "../types";
 import { getChatModel } from "./generation-provider";
 
-const TIMEOUT_MS = 20_000;
+const TIMEOUT_MS = 15_000;
 
 /** Null when the check could not run: the answer is never held back because of it. */
 export async function verifyAnswer(chunks: RetrievedChunk[], answer: string, signal: AbortSignal) {

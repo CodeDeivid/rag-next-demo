@@ -24,7 +24,7 @@ import { messageText } from "@/features/chat/components/message/message-text";
 import { getSources } from "@/features/chat/components/sources-panel";
 import { useChatShortcuts } from "@/features/chat/hooks/use-chat-shortcuts";
 import { ACCEPTED_EXTENSIONS } from "@/features/chat/hooks/use-documents";
-import { RATE_LIMIT_ERROR, type RagUIMessage } from "@/features/rag/types";
+import { RATE_LIMIT_ERROR, TIMEOUT_ERROR, type RagUIMessage } from "@/features/rag/types";
 
 type Phase = "searching" | "writing" | "streaming" | "idle";
 
@@ -34,6 +34,7 @@ const NEAR_BOTTOM = 80;
 /** Error code to message key. The chat route sends JSON `{error, code}` or the rate-limit text. */
 function errorKey(error: Error) {
   if (error.message === RATE_LIMIT_ERROR) return "rateLimited";
+  if (error.message === TIMEOUT_ERROR) return "timeout";
   try {
     const code = (JSON.parse(error.message) as { code?: string }).code;
     if (code === "no_session") return "noSession";

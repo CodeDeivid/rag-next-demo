@@ -16,7 +16,12 @@ import { readBodyWithin } from "@/features/rag/server/read-body-within";
 import { MIN_SCORE, searchChunks } from "@/features/rag/server/search-chunks";
 import { verifyAnswer } from "@/features/rag/server/verify-answer";
 import { getSessionId } from "@/features/session/server/get-session-id";
-import { NOT_FOUND_ANSWER, RATE_LIMIT_ERROR, type RagUIMessage } from "@/features/rag/types";
+import {
+  NOT_FOUND_ANSWER,
+  RATE_LIMIT_ERROR,
+  TIMEOUT_ERROR,
+  type RagUIMessage,
+} from "@/features/rag/types";
 
 // Free-tier Vercel cuts functions at 10s by default; a streamed answer can take longer.
 export const maxDuration = 60;
@@ -28,6 +33,9 @@ const HISTORY_SENT_TO_MODEL = 10;
 const MAX_TOTAL_CHARS = 20_000; // across everything sent to the model, not per part
 const MAX_BODY_BYTES = 200_000;
 const MAX_OUTPUT_TOKENS = 1200;
+// The free models sometimes hang. Give up before the platform kills the function (maxDuration)
+// so the user gets a clear message instead of a silently cut stream.
+const MODEL_TIMEOUT_MS = 35_000;
 
 const bodySchema = z.object({
   messages: z
@@ -132,17 +140,19 @@ export async function POST(req: Request) {
       writer.write({ type: "data-sources", data: { chunks } });
       const t1 = performance.now();
 
+      const timeout = AbortSignal.timeout(MODEL_TIMEOUT_MS);
       const result = streamText({
         model: getChatModel(),
         instructions: buildSystemPrompt(chunks),
         messages: await convertToModelMessages(sent),
         maxOutputTokens: MAX_OUTPUT_TOKENS,
-        abortSignal: req.signal,
+        abortSignal: AbortSignal.any([req.signal, timeout]),
         maxRetries: 1, // free tier 429s rarely clear in seconds; fail fast instead of making the user wait
       });
       // Forwarded by hand (not merged) so the verdict lands after the text and before `finish`.
       let answer = "";
       let failed = false;
+      let timedOut = false;
       for await (const part of toUIMessageStream({
         stream: result.stream,
         sendStart: false,
@@ -152,6 +162,11 @@ export async function POST(req: Request) {
       })) {
         if (part.type === "text-delta") answer += part.delta;
         if (part.type === "error" || part.type === "abort") failed = true;
+        if (failed && timeout.aborted && !req.signal.aborted) {
+          if (!timedOut) writer.write({ type: "error", errorText: TIMEOUT_ERROR });
+          timedOut = true;
+          continue;
+        }
         writer.write(part as InferUIMessageChunk<RagUIMessage>); // the model never emits data parts
       }
       const answerMs = Math.round(performance.now() - t1);
