@@ -54,7 +54,8 @@
     "invalidInput": "The question could not be sent. Shorten it or start a new conversation.",
     "generic": "Something went wrong while generating the answer.",
     "partialKept": "The partial answer is kept above.",
-    "retry": "Retry"
+    "retry": "Retry",
+    "timeout": "The free model took too long and did not answer. It is the provider, not your limit. Try again in a moment."
   },
   "composer": {
     "label": "Question",
