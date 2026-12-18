@@ -23,9 +23,11 @@ export function AppLogoMark(props: ComponentProps<"svg">) {
 
 export function AppLogo({ className, ...props }: ComponentProps<"span">) {
   return (
-    <span className={cn("inline-flex items-center gap-2", className)} {...props}>
+    <span className={cn("inline-flex max-w-full min-w-0 items-center gap-2", className)} {...props}>
       <AppLogoMark className="size-6 shrink-0" />
-      <span className="font-heading font-semibold tracking-tight">RAG Next Demo</span>
+      <span className="truncate font-heading text-sm font-semibold tracking-tight sm:text-base">
+        RAG Next Demo
+      </span>
     </span>
   );
 }

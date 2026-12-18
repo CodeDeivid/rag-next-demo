@@ -15,7 +15,7 @@ export function ThemeToggle() {
       variant="ghost"
       size="icon"
       aria-label={t("toggle")}
-      title={isDark ? t("light") : t("dark")}
+      title={t("toggle")}
       onClick={() => setTheme(isDark ? "light" : "dark")}
     >
       {/* Both icons render; CSS picks one, so server and client markup match. */}
