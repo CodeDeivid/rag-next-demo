@@ -36,7 +36,7 @@ const MAX_BODY_BYTES = 200_000;
 const MAX_OUTPUT_TOKENS = 3000;
 // The free models sometimes hang. Give up before the platform kills the function (maxDuration)
 // so the user gets a clear message instead of a silently cut stream.
-const MODEL_TIMEOUT_MS = 35_000;
+const MODEL_TIMEOUT_MS = 42_000;
 
 const bodySchema = z.object({
   messages: z
