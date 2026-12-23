@@ -31,16 +31,16 @@ src/features/chat (UI)  →  HTTP: /api/documents, /api/chat
 
 ## Server — `src/features/rag/server/`
 
-| Function                                | Responsibility                                                                                                                                          |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `embedTexts(texts)`                     | OpenRouter embeddings model (`OPENROUTER_EMBEDDING_MODEL`, default `nvidia/nemotron-3.5-embed-1b:free`, 2048 dimensions), batches of 32                 |
-| `getChatModel()`                        | OpenRouter through `@ai-sdk/openai-compatible`; model id from `OPENROUTER_MODEL`                                                                        |
-| `toChatErrorMessage(error)`             | 429 → `RATE_LIMIT_ERROR`, config error → its hint, anything else → generic text                                                                         |
-| `extractText(file)`                     | `.md`/`.markdown`/`.txt` as text, `.pdf` via unpdf                                                                                                      |
-| `ingestDocument(name, text, sessionId)` | One transaction: upsert the session's document by name, embed only new chunk hashes, delete chunks no longer in the file, report progress               |
-| `searchChunks(query, sessionId, k = 5)` | Embeds the query; searches the session's documents plus the shared examples by cosine distance. `MIN_SCORE` (0.2) is the cut-off the chat route applies |
-| `conversations.ts`                      | List, load, save and delete a session's conversations; keeps at most 30 per session                                                                     |
-| `listDocuments(sessionId)`              | The session's documents plus shared examples, with chunk counts                                                                                         |
+| Function                                | Responsibility                                                                                                                                                                                                                 |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `embedTexts(texts)`                     | OpenRouter embeddings model (`OPENROUTER_EMBEDDING_MODEL`, default `nvidia/nemotron-3.5-embed-1b:free`, 2048 dimensions), batches of 32                                                                                        |
+| `getChatModel()`                        | OpenRouter through `@ai-sdk/openai-compatible`; model id from `OPENROUTER_MODEL`, with fallback models                                                                                                                         |
+| `toChatErrorMessage(error)`             | 429 → `RATE_LIMIT_ERROR`, config error → its hint, anything else → generic text                                                                                                                                                |
+| `extractText(file)`                     | `.md`/`.markdown`/`.txt` as text, `.pdf` via unpdf                                                                                                                                                                             |
+| `ingestDocument(name, text, sessionId)` | One transaction: upsert the session's document by name, embed only new chunk hashes, delete chunks no longer in the file, report progress                                                                                      |
+| `searchChunks(query, sessionId, k = 5)` | Embeds the query; searches the session's documents plus the shared examples by cosine distance. `MIN_SCORE` (0.2) is the cut-off the chat route applies. Falls back to Postgres full-text search when the embeddings API fails |
+| `conversations.ts`                      | List, load, save and delete a session's conversations; keeps at most 30 per session                                                                                                                                            |
+| `listDocuments(sessionId)`              | The session's documents plus shared examples, with chunk counts                                                                                                                                                                |
 
 Swapping a provider means changing `embedTexts` or `getChatModel` only. The embedding dimension (2048, stored as `halfvec`) is
 pinned in `src/db/schema.ts`.

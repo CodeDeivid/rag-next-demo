@@ -42,7 +42,8 @@ export const chunks = pgTable(
     content: text("content").notNull(),
     // sha256 of content: re-uploading the same file inserts nothing new.
     hash: text("hash").notNull(),
-    embedding: halfvec("embedding", { dimensions: EMBEDDING_DIMENSIONS }).notNull(),
+    // Null when the embeddings API was down during the upload; those chunks are found by text search.
+    embedding: halfvec("embedding", { dimensions: EMBEDDING_DIMENSIONS }),
   },
   (t) => [
     // Per document, so the same paragraph in two files stays searchable in both.

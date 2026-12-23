@@ -9,7 +9,8 @@ const unit = (...weights: [slot: number, weight: number][]) => {
   for (const [slot, weight] of weights) v[slot] = weight;
   return v;
 };
-vi.mock("./embedding-provider", () => ({ embedTexts: async () => [unit([0, 1])] }));
+const embedTexts = vi.fn(async () => [unit([0, 1])]);
+vi.mock("./embedding-provider", () => ({ embedTexts }));
 
 const { searchChunks } = await import("./search-chunks");
 
@@ -18,7 +19,7 @@ afterEach(async () => {
   await db.delete(documents).where(inArray(documents.id, created.splice(0)));
 });
 
-async function addDocument(sessionId: string, vectors: number[][], marker = "chunk") {
+async function addDocument(sessionId: string, vectors: (number[] | null)[], marker = "chunk") {
   const [doc] = await db
     .insert(documents)
     .values({ sessionId, name: `doc-${crypto.randomUUID()}.md` })
@@ -68,5 +69,24 @@ describe("searchChunks", () => {
       .where(eq(chunks.documentId, other.id));
     expect(found.map((c) => c.id)).not.toContain(theirs.id);
     expect(found.some((c) => c.content.startsWith("mine"))).toBe(true);
+  });
+
+  it("falls back to text search, within the session, when the embeddings API is down", async () => {
+    embedTexts.mockRejectedValueOnce(new Error("DEGRADED function cannot be invoked"));
+    const mine = crypto.randomUUID();
+    const other = await addDocument(crypto.randomUUID(), [unit([0, 1])], "zebra girafa");
+    await addDocument(mine, [unit([1, 1])], "zebra girafa");
+
+    const found = await searchChunks("zebras e girafas", mine);
+    expect(found[0]).toMatchObject({ content: "zebra girafa 0", score: 1 });
+    expect(found.map((c) => c.documentId)).not.toContain(other.id);
+  });
+
+  it("finds chunks that were uploaded without embeddings", async () => {
+    const mine = crypto.randomUUID();
+    await addDocument(mine, [null], "zebra girafa");
+
+    const found = await searchChunks("zebra", mine);
+    expect(found[0].content).toBe("zebra girafa 0");
   });
 });
