@@ -80,7 +80,8 @@ export async function ingestDocument(
       } catch (error) {
         // Shared examples never expire, so they must not be stored without embeddings.
         if (sessionId === null || error instanceof GenerationConfigError) throw error;
-        console.error("[ingest] embeddings unavailable, storing for text search", error);
+        // Not the whole error: it carries the visitor's text.
+        console.error("[ingest] embeddings unavailable, storing for text search:", String(error));
         vectors.push(...fresh.slice(i).map(() => null));
         break;
       }

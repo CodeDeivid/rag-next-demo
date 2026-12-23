@@ -30,5 +30,10 @@ export function buildSystemPrompt(chunks: RetrievedChunk[]): string {
     ? formatExcerpts(chunks)
     : `There are no excerpts. Reply exactly: ${NOT_FOUND_ANSWER}`;
 
-  return `${rules}\n\nExcerpts:\n\n${excerpts}`;
+  // Repeated after the excerpts: fast models forget a rule that is only at the top.
+  const reminder = chunks.length
+    ? "\n\nEvery sentence of the answer must end with the number of the excerpt that supports it, like [1]."
+    : "";
+
+  return `${rules}\n\nExcerpts:\n\n${excerpts}${reminder}`;
 }

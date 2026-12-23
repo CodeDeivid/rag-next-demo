@@ -30,10 +30,10 @@ async function searchByText(
   k: number,
 ): Promise<RetrievedChunk[]> {
   const words = sql`tsvector_to_array(to_tsvector('portuguese', ${query}))`;
-  const text = sql`to_tsvector('portuguese', ${documents.name} || ' ' || ${chunks.content})`;
-  const score = sql<number>`(
-    select coalesce(avg((w = any(tsvector_to_array(${text})))::int), 0) from unnest(${words}) w
-  )`.mapWith(Number);
+  const text = sql`tsvector_to_array(to_tsvector('portuguese', ${documents.name} || ' ' || ${chunks.content}))`;
+  const score = sql<number>`coalesce(
+    cardinality(array(select unnest(${words}) intersect select unnest(${text})))::float
+      / nullif(cardinality(${words}), 0), 0)`.mapWith(Number);
   return db
     .select({ ...chunkColumns, score })
     .from(chunks)
@@ -63,7 +63,8 @@ export async function searchChunks(
     [vector] = await embedTexts([query], EMBED_TIMEOUT_MS);
   } catch (error) {
     if (error instanceof GenerationConfigError) throw error;
-    console.error("[search] embeddings unavailable, using text search", error);
+    // Not the whole error: it carries the visitor's text.
+    console.error("[search] embeddings unavailable, using text search:", String(error));
     return searchByText(query, sessionId, k);
   }
   const distance = cosineDistance(chunks.embedding, vector);
