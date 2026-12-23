@@ -7,7 +7,7 @@ export class GenerationConfigError extends Error {}
 
 // Free models go down or hit shared rate limits without notice. OpenRouter tries these, in order, when
 // OPENROUTER_MODEL fails before answering. They must accept `reasoning: { enabled: false }`.
-const FALLBACK_MODELS = ["nvidia/nemotron-3.5-super-vl:free", "google/gemma-4-31b-it:free"];
+const FALLBACK_MODELS = ["google/gemma-4-31b-it:free", "nvidia/nemotron-3.5-lightning:free"];
 
 /** OpenRouter client shared by generation and embeddings. */
 export function getOpenRouter() {

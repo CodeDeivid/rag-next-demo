@@ -101,7 +101,8 @@ pnpm dev         # http://localhost:3000
 https://openrouter.ai/keys, then `pnpm db:up && pnpm db:migrate`.
 
 To switch the answering model, change `OPENROUTER_MODEL` to any id ending in `:free`. The default is
-Nemotron 3.5 Lightning. Free models change and go down often, so OpenRouter falls back to the ones listed in
+Nemotron 3.5 Super VL, the most faithful of the fast free models on the grounding and prompt-injection cases
+(Dec 2026). Free models change and go down often, so OpenRouter falls back to the ones listed in
 `generation-provider.ts` when it fails.
 
 ```bash
