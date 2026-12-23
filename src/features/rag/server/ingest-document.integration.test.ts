@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/db/client";
-import { documents } from "@/db/schema";
+import { chunks, documents } from "@/db/schema";
 import { chunkText } from "../core/chunk-text";
 import { fakeVector } from "./test-embeddings";
 
@@ -56,5 +56,19 @@ describe("ingestDocument", () => {
       ),
     );
     expect(results.every((r) => r.chunksInserted > 0)).toBe(true);
+  });
+
+  it("still stores a visitor's document when the embeddings API is down, but not an example", async () => {
+    const down = new Error("DEGRADED function cannot be invoked");
+    embedTexts.mockRejectedValueOnce(down);
+    const { document } = await ingestDocument("down.md", paragraphs("alpha"), newSession());
+    const stored = await db.select().from(chunks).where(eq(chunks.documentId, document.id));
+    expect(stored.length).toBeGreaterThan(0);
+    expect(stored.every((c) => c.embedding === null)).toBe(true);
+
+    embedTexts.mockRejectedValueOnce(down);
+    await expect(ingestDocument("example-down.md", paragraphs("alpha"), null)).rejects.toThrow(
+      down,
+    );
   });
 });

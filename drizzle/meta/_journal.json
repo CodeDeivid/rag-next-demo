@@ -36,6 +36,13 @@
       "when": 1797597200355,
       "tag": "0004_melted_dakota_north",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798034326312,
+      "tag": "0005_nappy_earthquake",
+      "breakpoints": true
     }
   ]
 }

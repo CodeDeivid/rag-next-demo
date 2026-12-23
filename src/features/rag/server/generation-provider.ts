@@ -5,6 +5,10 @@ import { RATE_LIMIT_ERROR } from "../types";
 /** Our own config error: its message is safe and useful to show in the UI. */
 export class GenerationConfigError extends Error {}
 
+// Free models go down or hit shared rate limits without notice. OpenRouter tries these, in order, when
+// OPENROUTER_MODEL fails before answering. They must accept `reasoning: { enabled: false }`.
+const FALLBACK_MODELS = ["google/gemma-4-31b-it:free", "nvidia/nemotron-3.5-lightning:free"];
+
 /** OpenRouter client shared by generation and embeddings. */
 export function getOpenRouter() {
   const apiKey = process.env.OPENROUTER_API_KEY;
@@ -15,6 +19,12 @@ export function getOpenRouter() {
     name: "openrouter",
     baseURL: "https://openrouter.ai/api/v1",
     apiKey,
+    // Chat requests only. Without reasoning, answers take about 2 s instead of 10 s or more.
+    transformRequestBody: (body) => ({
+      ...body,
+      models: FALLBACK_MODELS.filter((id) => id !== body.model),
+      reasoning: { enabled: false },
+    }),
   });
 }
 

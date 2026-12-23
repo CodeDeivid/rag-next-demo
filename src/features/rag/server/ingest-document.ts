@@ -4,6 +4,7 @@ import { chunks, documents } from "@/db/schema";
 import { chunkHash } from "../core/chunk-hash";
 import { chunkText } from "../core/chunk-text";
 import { embeddingModelId, embedTexts } from "./embedding-provider";
+import { GenerationConfigError } from "./generation-provider";
 import { purgeExpired } from "./purge-expired";
 import { consumeRateLimit } from "./rate-limit";
 import { LIMITS } from "./usage-limits";
@@ -67,14 +68,23 @@ export async function ingestDocument(
   const knownHashes = new Set(known.map((k) => k.hash));
   const fresh = uniquePieces.filter((p) => !knownHashes.has(p.hash));
 
-  const vectors: number[][] = [];
+  const vectors: (number[] | null)[] = [];
   if (fresh.length) {
     onProgress?.({ stage: "embedding", done: 0, total: fresh.length });
     for (let i = 0; i < fresh.length; i += EMBED_BATCH_SIZE) {
       const batch = fresh.slice(i, i + EMBED_BATCH_SIZE).map((p) => p.content);
       const { limit, windowSeconds } = LIMITS.embeddingBatchesGlobalDaily;
       await consumeRateLimit("global:embed", limit, windowSeconds);
-      vectors.push(...(await embedTexts(batch)));
+      try {
+        vectors.push(...(await embedTexts(batch)));
+      } catch (error) {
+        // Shared examples never expire, so they must not be stored without embeddings.
+        if (sessionId === null || error instanceof GenerationConfigError) throw error;
+        // Not the whole error: it carries the visitor's text.
+        console.error("[ingest] embeddings unavailable, storing for text search:", String(error));
+        vectors.push(...fresh.slice(i).map(() => null));
+        break;
+      }
       onProgress?.({ stage: "embedding", done: vectors.length, total: fresh.length });
     }
   }

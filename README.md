@@ -100,10 +100,10 @@ pnpm dev         # http://localhost:3000
 `pnpm bootstrap` is safe to run again. By hand: `cp .env.example .env`, add a key from
 https://openrouter.ai/keys, then `pnpm db:up && pnpm db:migrate`.
 
-To switch the answering model, change `OPENROUTER_MODEL` to any id ending in `:free`. The default,
-Nemotron 3 Ultra, was the most faithful of the free models on the grounding, not-found and
-prompt-injection cases this demo cares about (Nov 2026); free models change often, and the fallback is
-listed in `.env.example`.
+To switch the answering model, change `OPENROUTER_MODEL` to any id ending in `:free`. The default is
+Nemotron 3.5 Super VL, the most faithful of the fast free models on the grounding and prompt-injection cases
+(Dec 2026). Free models change and go down often, so OpenRouter falls back to the ones listed in
+`generation-provider.ts` when it fails.
 
 ```bash
 pnpm test        # unit tests: chunking, prompt building, citations, parsing
@@ -220,8 +220,8 @@ Module boundaries are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 - Free models are rate limited; the interface shows a clear message when that happens.
 - Scanned PDFs (images) have no text layer and are rejected.
-- Retrieval is pure vector similarity: no keyword search or re-ranking yet, so exact terms such as
-  acronyms can rank below looser matches.
+- Retrieval is vector similarity, with Postgres full-text search only as a fallback when the embeddings API is
+  down. There is no hybrid ranking yet, so exact terms such as acronyms can rank below looser matches.
 - Conversations and feedback are kept for 7 days and there is no export.
 - Uploads are capped at 4 MB and 300 chunks, questions at 4,000 characters, because embedding calls hit a
   free API.
